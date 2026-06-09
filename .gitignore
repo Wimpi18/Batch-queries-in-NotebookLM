@@ -1,0 +1,23 @@
+## Build outputs
+[Bb]in/
+[Oo]bj/
+
+## IDE and Editor configurations
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## OS-generated files
+.DS_Store
+Thumbs.db
+
+## Environment files
+.env
+.env.*
+.env.local
+
+## Others
+Outputs/
