@@ -420,6 +420,28 @@ namespace NotebookLMBatch
             else
                 rawText = "No readable content was received from the MCP server.";
 
+            // Unpack standard MCP envelope { "status": "success", "answer": "..." } if present
+            try
+            {
+                using var doc = JsonDocument.Parse(rawText);
+                var root = doc.RootElement;
+                if (root.ValueKind == JsonValueKind.Object)
+                {
+                    if (
+                        root.TryGetProperty("status", out var statusProp)
+                        && statusProp.GetString() == "success"
+                        && root.TryGetProperty("answer", out var answerProp)
+                    )
+                    {
+                        rawText = answerProp.GetString() ?? rawText;
+                    }
+                }
+            }
+            catch
+            {
+                // Not a valid JSON or different structure, fallback to raw text
+            }
+
             // Unescape raw Unicode sequences (\uXXXX) if returned raw by the server
             try
             {
