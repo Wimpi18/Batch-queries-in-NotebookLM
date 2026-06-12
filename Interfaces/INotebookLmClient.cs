@@ -16,5 +16,12 @@ namespace NotebookLMBatch.Interfaces
             double? timeout = null,
             CancellationToken cancellationToken = default
         );
+
+        /// <summary>
+        /// Recarga los tokens de autenticación desde el disco o memoria caché en el servidor MCP.
+        /// </summary>
+        /// <param name="cancellationToken">Token de cancelación.</param>
+        /// <returns>La respuesta del servidor en formato de texto.</returns>
+        Task<string> RefreshAuthAsync(CancellationToken cancellationToken = default);
     }
 }

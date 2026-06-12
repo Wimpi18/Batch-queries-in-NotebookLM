@@ -16,12 +16,19 @@ namespace NotebookLMBatch
     public class NotebookLmWrapper : INotebookLmClient, IAsyncDisposable
     {
         private readonly string _serverPath;
+        private readonly string _authPath;
         private StdioClientTransport? _transport;
         private McpClient? _client;
 
-        public NotebookLmWrapper(string serverPath)
+        /// <summary>
+        /// Inicializa una nueva instancia de <see cref="NotebookLmWrapper"/>.
+        /// </summary>
+        /// <param name="serverPath">Ruta del ejecutable del servidor MCP.</param>
+        /// <param name="authPath">Ruta del ejecutable del autenticador.</param>
+        public NotebookLmWrapper(string serverPath, string authPath)
         {
             _serverPath = serverPath ?? throw new ArgumentNullException(nameof(serverPath));
+            _authPath = authPath ?? throw new ArgumentNullException(nameof(authPath));
         }
 
         public async Task InitializeAsync(CancellationToken cancellationToken = default)
@@ -50,17 +57,10 @@ namespace NotebookLMBatch
             CancellationToken cancellationToken = default
         )
         {
-            EnsureInitialized();
-
             var arguments = new Dictionary<string, object?> { ["max_results"] = maxResults };
 
             Console.WriteLine("Llamando a la herramienta 'notebook_list'...");
-            var result = await _client!.CallToolAsync(
-                "notebook_list",
-                arguments,
-                cancellationToken: cancellationToken
-            );
-            return ExtractTextFromResult(result);
+            return await CallToolWithAuthRetryAsync("notebook_list", arguments, cancellationToken);
         }
 
         /// <summary>
@@ -75,8 +75,6 @@ namespace NotebookLMBatch
             CancellationToken cancellationToken = default
         )
         {
-            EnsureInitialized();
-
             var arguments = new Dictionary<string, object?>
             {
                 ["notebook_id"] = notebookId,
@@ -95,12 +93,7 @@ namespace NotebookLMBatch
             Console.WriteLine(
                 $"Llamando a la herramienta 'notebook_query' para la libreta: {notebookId}..."
             );
-            var result = await _client!.CallToolAsync(
-                "notebook_query",
-                arguments,
-                cancellationToken: cancellationToken
-            );
-            return ExtractTextFromResult(result);
+            return await CallToolWithAuthRetryAsync("notebook_query", arguments, cancellationToken);
         }
 
         /// <summary>
@@ -111,19 +104,16 @@ namespace NotebookLMBatch
             CancellationToken cancellationToken = default
         )
         {
-            EnsureInitialized();
-
             var arguments = new Dictionary<string, object?> { ["title"] = title };
 
             Console.WriteLine(
                 $"Llamando a la herramienta 'notebook_create' con título: '{title}'..."
             );
-            var result = await _client!.CallToolAsync(
+            return await CallToolWithAuthRetryAsync(
                 "notebook_create",
                 arguments,
-                cancellationToken: cancellationToken
+                cancellationToken
             );
-            return ExtractTextFromResult(result);
         }
 
         /// <summary>
@@ -135,8 +125,6 @@ namespace NotebookLMBatch
             CancellationToken cancellationToken = default
         )
         {
-            EnsureInitialized();
-
             var arguments = new Dictionary<string, object?>
             {
                 ["notebook_id"] = notebookId,
@@ -146,12 +134,200 @@ namespace NotebookLMBatch
             Console.WriteLine(
                 $"Llamando a la herramienta 'notebook_add_url' para agregar fuente: '{url}'..."
             );
-            var result = await _client!.CallToolAsync(
+            return await CallToolWithAuthRetryAsync(
                 "notebook_add_url",
+                arguments,
+                cancellationToken
+            );
+        }
+
+        /// <summary>
+        /// Recarga los tokens de autenticación desde el disco o memoria caché en el servidor MCP.
+        /// </summary>
+        public async Task<string> RefreshAuthAsync(CancellationToken cancellationToken = default)
+        {
+            EnsureInitialized();
+            var arguments = new Dictionary<string, object?>();
+            Console.WriteLine(
+                "Llamando a la herramienta 'refresh_auth' para actualizar las credenciales..."
+            );
+            var result = await _client!.CallToolAsync(
+                "refresh_auth",
                 arguments,
                 cancellationToken: cancellationToken
             );
             return ExtractTextFromResult(result);
+        }
+
+        /// <summary>
+        /// Envía una llamada a herramienta MCP con soporte de reintento automático interactivo en caso de error de autenticación.
+        /// </summary>
+        private async Task<string> CallToolWithAuthRetryAsync(
+            string toolName,
+            Dictionary<string, object?> arguments,
+            CancellationToken cancellationToken
+        )
+        {
+            EnsureInitialized();
+
+            try
+            {
+                var result = await _client!.CallToolAsync(
+                    toolName,
+                    arguments,
+                    cancellationToken: cancellationToken
+                );
+                string textResult = ExtractTextFromResult(result);
+
+                if (result.IsError == true && IsAuthError(textResult))
+                {
+                    bool authSuccess = await HandleAuthErrorInteractiveAsync(cancellationToken);
+                    if (authSuccess)
+                    {
+                        // Intentar recargar credenciales en el servidor MCP
+                        await RefreshAuthAsync(cancellationToken);
+
+                        // Reintentar la llamada original
+                        Console.WriteLine($"Reintentando llamar a '{toolName}'...");
+                        result = await _client.CallToolAsync(
+                            toolName,
+                            arguments,
+                            cancellationToken: cancellationToken
+                        );
+                        return ExtractTextFromResult(result);
+                    }
+                }
+
+                return textResult;
+            }
+            catch (Exception ex) when (IsAuthError(ex.Message))
+            {
+                bool authSuccess = await HandleAuthErrorInteractiveAsync(cancellationToken);
+                if (authSuccess)
+                {
+                    // Intentar recargar credenciales en el servidor MCP
+                    await RefreshAuthAsync(cancellationToken);
+
+                    // Reintentar la llamada original
+                    Console.WriteLine($"Reintentando llamar a '{toolName}'...");
+                    var result = await _client!.CallToolAsync(
+                        toolName,
+                        arguments,
+                        cancellationToken: cancellationToken
+                    );
+                    return ExtractTextFromResult(result);
+                }
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Determina si un mensaje de error está relacionado con problemas de autenticación.
+        /// </summary>
+        private bool IsAuthError(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return false;
+
+            return text.Contains("No authentication found", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("auth", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("cookie", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("token", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("login", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("unauthorized", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Maneja un error de autenticación interactuando con el usuario para iniciar el asistente de inicio de sesión.
+        /// </summary>
+        private async Task<bool> HandleAuthErrorInteractiveAsync(
+            CancellationToken cancellationToken
+        )
+        {
+            Console.ForegroundColor = ConsoleColor.Yellow;
+            Console.WriteLine();
+            Console.WriteLine("⚠️ ERROR DE AUTENTICACIÓN DETECTADO:");
+            Console.WriteLine(
+                "El servidor de NotebookLM MCP indica que no hay credenciales activas o estas han expirado."
+            );
+            Console.ResetColor();
+
+            if (Console.IsInputRedirected)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(
+                    "No se puede iniciar el proceso interactivo porque la entrada de consola está redireccionada."
+                );
+                Console.ResetColor();
+                return false;
+            }
+
+            Console.Write(
+                "¿Deseas iniciar el proceso de autenticación interactiva ahora mismo? (S/N): "
+            );
+            string? response = Console.ReadLine();
+            if (
+                string.IsNullOrEmpty(response)
+                || (
+                    !response.Trim().Equals("S", StringComparison.OrdinalIgnoreCase)
+                    && !response.Trim().Equals("y", StringComparison.OrdinalIgnoreCase)
+                )
+            )
+            {
+                Console.WriteLine("Autenticación cancelada por el usuario.");
+                return false;
+            }
+
+            string authPath = GetAuthExecutablePath();
+            Console.WriteLine($"Iniciando autenticador en: '{authPath}'...");
+
+            try
+            {
+                // Configurar proceso para que se ejecute en la misma consola
+                using var process = new System.Diagnostics.Process();
+                process.StartInfo = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = authPath,
+                    Arguments = "--file", // Modo recomendado que guía al usuario
+                    UseShellExecute = false,
+                    CreateNoWindow = false,
+                };
+
+                process.Start();
+                await process.WaitForExitAsync(cancellationToken);
+
+                if (process.ExitCode == 0)
+                {
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("[✓] Autenticación completada con éxito.");
+                    Console.ResetColor();
+                    return true;
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine(
+                        $"Error: El autenticador terminó con código de salida: {process.ExitCode}"
+                    );
+                    Console.ResetColor();
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine($"Error al intentar iniciar el autenticador: {ex.Message}");
+                Console.ResetColor();
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Obtiene la ruta física configurada para el ejecutable del autenticador de NotebookLM MCP.
+        /// </summary>
+        private string GetAuthExecutablePath()
+        {
+            return _authPath;
         }
 
         /// <summary>

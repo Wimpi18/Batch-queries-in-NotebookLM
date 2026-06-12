@@ -90,7 +90,36 @@ namespace NotebookLMBatch
                 return;
             }
 
+            string? authPath = Environment.GetEnvironmentVariable("NOTEBOOKLM_AUTH_PATH");
+            if (string.IsNullOrEmpty(authPath))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(
+                    "Error: La variable de entorno 'NOTEBOOKLM_AUTH_PATH' no está definida o está vacía."
+                );
+                Console.WriteLine(
+                    "Por favor, asegúrate de que el archivo .env existe y contiene la variable NOTEBOOKLM_AUTH_PATH."
+                );
+                Console.ResetColor();
+                return;
+            }
+
+            // Validar que el ejecutable del autenticador exista físicamente en disco
+            if (!File.Exists(authPath))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(
+                    $"Error: El ejecutable del autenticador especificado no existe en la ruta: '{authPath}'"
+                );
+                Console.WriteLine(
+                    "Por favor, verifica la ruta de NOTEBOOKLM_AUTH_PATH en tu archivo .env."
+                );
+                Console.ResetColor();
+                return;
+            }
+
             Console.WriteLine($"Usando ruta del servidor: '{serverPath}'");
+            Console.WriteLine($"Usando ruta del autenticador: '{authPath}'");
             Console.WriteLine($"Estrategia seleccionada: '{options.Strategy}'");
             Console.WriteLine();
 
@@ -116,7 +145,7 @@ namespace NotebookLMBatch
                 );
             }
 
-            await using var notebookClient = new NotebookLmWrapper(serverPath);
+            await using var notebookClient = new NotebookLmWrapper(serverPath, authPath);
             var resultWriter = new MarkdownFileWriter("Outputs");
             var processor = new BatchQueryProcessor(notebookClient, resultWriter, strategy);
 
