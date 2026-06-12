@@ -124,8 +124,8 @@ graph TD
     B -- Yes (IsAuthError) --> D[Suspend batch & prompt in console]
     D --> E{Confirm auth? Y/N}
     E -- No (N) --> F[Exit execution with error]
-    E -- Yes (Y) --> G[Launch notebooklm-mcp-auth.exe --file]
-    G --> H[User interacts with Python CLI in same window]
+    E -- Yes (Y) --> G[Launch notebooklm-mcp-auth.exe]
+    G --> H[Chrome launches automatically & extracts cookies]
     H --> I{Success?}
     I -- No --> F
     I -- Yes --> J[C# calls refresh_auth via MCP]
@@ -135,7 +135,7 @@ graph TD
 
 1. **Detection**: During any tool call, the client wrapper intercepts errors containing authentication keywords.
 2. **Interactive Prompt**: It suspends the batch and prompts you: `Do you want to start the interactive authentication process now? (Y/N): `.
-3. **Session Refresh**: If confirmed, it spawns `notebooklm-mcp-auth.exe --file` in the current terminal window. The interactive Python tool guides you to copy cookies from Chrome and import them.
+3. **Session Refresh**: If confirmed, it spawns `notebooklm-mcp-auth.exe` (in Auto Mode) in the current terminal window. This automatically launches Chrome and extracts your cookies via Chrome DevTools (make sure to close Chrome before starting if requested by the tool).
 4. **Automatic Resume**: Once the authenticator exits successfully (code `0`), C# calls the MCP `refresh_auth` tool to reload the new cookies, and instantly retries the query that failed, seamlessly resuming the batch.
 
 ---
