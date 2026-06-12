@@ -84,17 +84,13 @@ namespace NotebookLMBatch
             };
 
             if (sourceIds != null)
-            {
                 arguments["source_ids"] = sourceIds;
-            }
+
             if (conversationId != null)
-            {
                 arguments["conversation_id"] = conversationId;
-            }
+
             if (timeout.HasValue)
-            {
                 arguments["timeout"] = timeout.Value;
-            }
 
             Console.WriteLine(
                 $"Llamando a la herramienta 'notebook_query' para la libreta: {notebookId}..."
@@ -167,11 +163,9 @@ namespace NotebookLMBatch
                 return string.Empty;
 
             if (result.IsError == true)
-            {
                 Console.WriteLine(
                     "Advertencia: El servidor MCP reportó un error durante la ejecución de la herramienta."
                 );
-            }
 
             var jsonOptions = new JsonSerializerOptions
             {
@@ -183,9 +177,7 @@ namespace NotebookLMBatch
 
             // Si hay contenido estructurado, intentamos imprimirlo o considerarlo
             if (result.StructuredContent.HasValue)
-            {
                 rawText = JsonSerializer.Serialize(result.StructuredContent.Value, jsonOptions);
-            }
             // Recorrer los bloques de contenido (ContentBlocks)
             else if (result.Content != null)
             {
@@ -239,14 +231,10 @@ namespace NotebookLMBatch
                 }
 
                 if (textParts.Count > 0)
-                {
                     rawText = string.Join(Environment.NewLine, textParts);
-                }
             }
             else
-            {
                 rawText = "No se recibió contenido legible del servidor MCP.";
-            }
 
             // Desescapar secuencias Unicode literales (\uXXXX) si el servidor las devolvió crudas
             try
@@ -276,10 +264,10 @@ namespace NotebookLMBatch
                 await _client.DisposeAsync();
                 _client = null;
             }
+
             if (_transport != null)
-            {
                 _transport = null;
-            }
+
             GC.SuppressFinalize(this);
         }
     }

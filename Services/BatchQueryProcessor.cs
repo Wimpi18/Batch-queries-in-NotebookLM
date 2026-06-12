@@ -9,16 +9,32 @@ namespace NotebookLMBatch.Services
     {
         private readonly INotebookLmClient _client;
         private readonly IResultWriter _writer;
+        private readonly IQueryProviderStrategy _strategy;
 
-        public BatchQueryProcessor(INotebookLmClient client, IResultWriter writer)
+        /// <summary>
+        /// Inicializa una nueva instancia de <see cref="BatchQueryProcessor"/>.
+        /// </summary>
+        /// <param name="client">Cliente de la API de NotebookLM.</param>
+        /// <param name="writer">Escritor de resultados de consulta.</param>
+        /// <param name="strategy">Estrategia proveedora de las consultas.</param>
+        public BatchQueryProcessor(
+            INotebookLmClient client,
+            IResultWriter writer,
+            IQueryProviderStrategy strategy
+        )
         {
             _client = client ?? throw new ArgumentNullException(nameof(client));
             _writer = writer ?? throw new ArgumentNullException(nameof(writer));
+            _strategy = strategy ?? throw new ArgumentNullException(nameof(strategy));
         }
 
+        /// <summary>
+        /// Procesa por lotes las consultas obtenidas mediante la estrategia para el ID de libreta provisto.
+        /// </summary>
+        /// <param name="notebookId">ID de la libreta de NotebookLM.</param>
+        /// <param name="cancellationToken">Token de cancelación.</param>
         public async Task ProcessBatchAsync(
             string notebookId,
-            string[] topics,
             CancellationToken cancellationToken = default
         )
         {
@@ -27,41 +43,35 @@ namespace NotebookLMBatch.Services
                     "El ID de libreta no puede estar vacío.",
                     nameof(notebookId)
                 );
-            if (topics == null || topics.Length == 0)
-                throw new ArgumentException(
-                    "La lista de temas no puede estar vacía o nula.",
-                    nameof(topics)
-                );
 
             Console.WriteLine(
                 $"--- Iniciando procesamiento en lote para la libreta: {notebookId} ---"
             );
             Console.WriteLine();
 
-            foreach (var topic in topics)
+            var queries = await _strategy.GetQueriesAsync(cancellationToken);
+
+            foreach (var queryItem in queries)
             {
-                if (string.IsNullOrWhiteSpace(topic))
+                if (queryItem == null || string.IsNullOrWhiteSpace(queryItem.Name))
                     continue;
 
-                Console.WriteLine($"Procesando tema: '{topic}'...");
+                Console.WriteLine($"Procesando tema/consulta: '{queryItem.Name}'...");
 
-                // Formatear el prompt genérico con el tema actual
-                string query = PromptConfig.BasePrompt.Replace("{0}", topic);
-
-                // Llamar al cliente abstraído
+                // Llamar al cliente de NotebookLM con el query de la estrategia
                 var queryResponse = await _client.QueryNotebookAsync(
                     notebookId,
-                    query,
+                    queryItem.QueryText,
                     cancellationToken: cancellationToken
                 );
 
                 // Escribir el resultado usando el escritor abstraído
-                await _writer.WriteResultAsync(topic, queryResponse);
+                await _writer.WriteResultAsync(queryItem.Name, queryResponse);
                 Console.WriteLine();
             }
 
             Console.WriteLine(
-                "--- Procesamiento en lote completado. Todos los temas fueron procesados. ---"
+                "--- Procesamiento en lote completado. Todas las consultas fueron procesadas. ---"
             );
         }
     }

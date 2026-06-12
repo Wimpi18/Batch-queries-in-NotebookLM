@@ -1,14 +1,23 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using CommandLine;
 using NotebookLMBatch.Configuration;
 using NotebookLMBatch.Infrastructure;
+using NotebookLMBatch.Interfaces;
 using NotebookLMBatch.Services;
 
 namespace NotebookLMBatch
 {
+    /// <summary>
+    /// Punto de entrada de la aplicación para automatización de consultas en lote en NotebookLM.
+    /// </summary>
     class Program
     {
+        /// <summary>
+        /// Método principal de ejecución.
+        /// </summary>
+        /// <param name="args">Argumentos de la línea de comandos.</param>
         static async Task Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -17,6 +26,25 @@ namespace NotebookLMBatch
             Console.WriteLine("=================================================");
             Console.WriteLine();
 
+            // Analizar argumentos de línea de comandos y continuar la ejecución
+            await Parser
+                .Default.ParseArguments<CommandLineOptions>(args)
+                .WithParsedAsync(RunOptionsAsync);
+
+            Console.WriteLine();
+            Console.WriteLine("Presiona cualquier tecla para salir...");
+            if (!Console.IsInputRedirected)
+            {
+                Console.ReadKey();
+            }
+        }
+
+        /// <summary>
+        /// Ejecuta el flujo principal con las opciones analizadas.
+        /// </summary>
+        /// <param name="options">Opciones parseadas de la CLI.</param>
+        static async Task RunOptionsAsync(CommandLineOptions options)
+        {
             // Cargar variables del archivo .env a través de EnvLoader (SRP)
             EnvLoader.Load(".env");
 
@@ -63,11 +91,34 @@ namespace NotebookLMBatch
             }
 
             Console.WriteLine($"Usando ruta del servidor: '{serverPath}'");
+            Console.WriteLine($"Estrategia seleccionada: '{options.Strategy}'");
             Console.WriteLine();
+
+            // Resolver la estrategia según los argumentos
+            IQueryProviderStrategy strategy;
+            if (options.Strategy.Equals("topics", StringComparison.OrdinalIgnoreCase))
+            {
+                strategy = new DefaultTopicsQueryStrategy(
+                    TopicsConfig.Topics,
+                    PromptConfig.BasePrompt
+                );
+            }
+            else
+            {
+                Console.ForegroundColor = ConsoleColor.Yellow;
+                Console.WriteLine(
+                    $"Advertencia: Estrategia '{options.Strategy}' desconocida. Usando 'topics' por defecto."
+                );
+                Console.ResetColor();
+                strategy = new DefaultTopicsQueryStrategy(
+                    TopicsConfig.Topics,
+                    PromptConfig.BasePrompt
+                );
+            }
 
             await using var notebookClient = new NotebookLmWrapper(serverPath);
             var resultWriter = new MarkdownFileWriter("Outputs");
-            var processor = new BatchQueryProcessor(notebookClient, resultWriter);
+            var processor = new BatchQueryProcessor(notebookClient, resultWriter, strategy);
 
             try
             {
@@ -76,7 +127,7 @@ namespace NotebookLMBatch
                 Console.WriteLine();
 
                 // Ejecutar procesamiento por lotes
-                await processor.ProcessBatchAsync(notebookId, TopicsConfig.Topics);
+                await processor.ProcessBatchAsync(notebookId);
             }
             catch (Exception ex)
             {
@@ -84,13 +135,6 @@ namespace NotebookLMBatch
                 Console.WriteLine($"Error crítico en la ejecución del script: {ex.Message}");
                 Console.WriteLine(ex.StackTrace);
                 Console.ResetColor();
-            }
-
-            Console.WriteLine();
-            Console.WriteLine("Presiona cualquier tecla para salir...");
-            if (!Console.IsInputRedirected)
-            {
-                Console.ReadKey();
             }
         }
     }
