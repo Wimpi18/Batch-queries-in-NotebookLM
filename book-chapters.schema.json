@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BookChaptersConfig",
+  "description": "Configuration schema for the Book Chapters strategy in NotebookLM batch query automation.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Path to the JSON schema file."
+    },
+    "bookTitle": {
+      "type": "string",
+      "description": "The exact title/name of the book (used as context in NotebookLM queries and prepended in the markdown outputs)."
+    },
+    "chapters": {
+      "type": "array",
+      "description": "List of book chapters to be sequentially processed.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "chapterNumber": {
+            "type": "string",
+            "description": "The chapter identifier (e.g., '7.1', '7.2'). It determines the order prefix of the output files."
+          },
+          "chapterName": {
+            "type": "string",
+            "description": "The name/title of the chapter. Used in the NotebookLM query and file name."
+          }
+        },
+        "required": [
+          "chapterNumber",
+          "chapterName"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "bookTitle",
+    "chapters"
+  ],
+  "additionalProperties": false
+}
