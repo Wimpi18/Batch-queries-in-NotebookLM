@@ -173,7 +173,7 @@ namespace NotebookLMBatch
                 );
                 string textResult = ExtractTextFromResult(result);
 
-                if (result.IsError == true && IsAuthError(textResult))
+                if (IsAuthError(textResult, result.IsError == true))
                 {
                     bool authSuccess = await HandleAuthErrorInteractiveAsync(cancellationToken);
                     if (authSuccess)
@@ -194,7 +194,7 @@ namespace NotebookLMBatch
 
                 return textResult;
             }
-            catch (Exception ex) when (IsAuthError(ex.Message))
+            catch (Exception ex) when (IsAuthError(ex.Message, true))
             {
                 bool authSuccess = await HandleAuthErrorInteractiveAsync(cancellationToken);
                 if (authSuccess)
@@ -218,17 +218,34 @@ namespace NotebookLMBatch
         /// <summary>
         /// Determines if an error message is related to authentication issues.
         /// </summary>
-        private bool IsAuthError(string text)
+        /// <param name="text">The result text or exception message.</param>
+        /// <param name="isProtocolError">True if the tool call failed at the protocol level or threw an exception.</param>
+        private bool IsAuthError(string text, bool isProtocolError)
         {
             if (string.IsNullOrEmpty(text))
                 return false;
 
-            return text.Contains("No authentication found", StringComparison.OrdinalIgnoreCase)
-                || text.Contains("auth", StringComparison.OrdinalIgnoreCase)
-                || text.Contains("cookie", StringComparison.OrdinalIgnoreCase)
-                || text.Contains("token", StringComparison.OrdinalIgnoreCase)
-                || text.Contains("login", StringComparison.OrdinalIgnoreCase)
-                || text.Contains("unauthorized", StringComparison.OrdinalIgnoreCase);
+            // 1. Strict specific matches (always trigger auth flow, even if tool call succeeded at the protocol level)
+            if (
+                text.Contains("Authentication expired", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("No authentication found", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("notebooklm-mcp-auth", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                return true;
+            }
+
+            // 2. General matches (only trigger if it was a protocol-level error or exception)
+            if (isProtocolError)
+            {
+                return text.Contains("auth", StringComparison.OrdinalIgnoreCase)
+                    || text.Contains("cookie", StringComparison.OrdinalIgnoreCase)
+                    || text.Contains("token", StringComparison.OrdinalIgnoreCase)
+                    || text.Contains("login", StringComparison.OrdinalIgnoreCase)
+                    || text.Contains("unauthorized", StringComparison.OrdinalIgnoreCase);
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -282,7 +299,7 @@ namespace NotebookLMBatch
                 process.StartInfo = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = authPath,
-                    Arguments = "--file", // Recommended guided cookies import mode
+                    Arguments = "", // Runs in Auto mode (automatic Chrome DevTools extraction)
                     UseShellExecute = false,
                     CreateNoWindow = false,
                 };
