@@ -128,6 +128,14 @@ namespace NotebookLMBatch
                     PromptConfig.BasePrompt
                 );
             }
+            else if (options.Strategy.Equals("book", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine($"Loading book config from: '{options.ConfigPath}'");
+                strategy = new BookChaptersQueryStrategy(
+                    options.ConfigPath,
+                    PromptConfig.BookChapterPromptTemplate
+                );
+            }
             else
             {
                 Console.ForegroundColor = ConsoleColor.Yellow;

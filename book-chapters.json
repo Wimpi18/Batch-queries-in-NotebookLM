@@ -1,0 +1,25 @@
+{
+  "bookTitle": "C# 13 and .NET 9 Modern Cross-Platform Development Fundamentals",
+  "chapters": [
+    {
+      "chapterNumber": "7.1",
+      "chapterName": "Writing functions"
+    },
+    {
+      "chapterNumber": "7.2",
+      "chapterName": "Debugging during development"
+    },
+    {
+      "chapterNumber": "7.3",
+      "chapterName": "Hot reloading during development"
+    },
+    {
+      "chapterNumber": "7.4",
+      "chapterName": "Unit testing"
+    },
+    {
+      "chapterNumber": "7.5",
+      "chapterName": "Throwing and catching exceptions in functions"
+    }
+  ]
+}

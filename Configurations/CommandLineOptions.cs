@@ -17,5 +17,16 @@ namespace NotebookLMBatch.Configuration
             HelpText = "The query strategy to use (e.g. 'topics')."
         )]
         public string Strategy { get; set; } = "topics";
+
+        /// <summary>
+        /// Gets or sets the path to the book chapters configuration JSON file.
+        /// </summary>
+        [Option(
+            'c',
+            "config",
+            Default = "book-chapters.json",
+            HelpText = "Path to the book chapters configuration JSON file (only used when strategy is 'book')."
+        )]
+        public string ConfigPath { get; set; } = "book-chapters.json";
     }
 }

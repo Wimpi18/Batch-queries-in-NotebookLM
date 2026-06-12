@@ -63,8 +63,13 @@ namespace NotebookLMBatch.Services
                     cancellationToken: cancellationToken
                 );
 
+                // Prepend header if present in the query item
+                string finalContent = string.IsNullOrEmpty(queryItem.Header)
+                    ? queryResponse
+                    : queryItem.Header + Environment.NewLine + Environment.NewLine + queryResponse;
+
                 // Write the query response using the result writer
-                await _writer.WriteResultAsync(queryItem.Name, queryResponse);
+                await _writer.WriteResultAsync(queryItem.Name, finalContent);
                 Console.WriteLine();
             }
 
