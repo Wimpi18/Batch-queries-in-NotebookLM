@@ -3,18 +3,18 @@ using CommandLine;
 namespace NotebookLMBatch.Configuration
 {
     /// <summary>
-    /// Opciones y argumentos de línea de comandos para la aplicación.
+    /// Command line arguments and options for the application.
     /// </summary>
     public class CommandLineOptions
     {
         /// <summary>
-        /// Obtiene o establece el nombre de la estrategia de ejecución a utilizar.
+        /// Gets or sets the execution strategy name to be used.
         /// </summary>
         [Option(
             's',
             "strategy",
             Default = "topics",
-            HelpText = "La estrategia de consultas a usar (ej: 'topics')."
+            HelpText = "The query strategy to use (e.g. 'topics')."
         )]
         public string Strategy { get; set; } = "topics";
     }

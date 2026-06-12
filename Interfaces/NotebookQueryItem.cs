@@ -1,9 +1,9 @@
 namespace NotebookLMBatch.Interfaces
 {
     /// <summary>
-    /// Representa una consulta individual que se enviará a NotebookLM.
+    /// Represents an individual query to be sent to NotebookLM.
     /// </summary>
-    /// <param name="Name">Nombre representativo (usado para nombrar el archivo de salida).</param>
-    /// <param name="QueryText">El texto completo del prompt a enviar a la libreta.</param>
+    /// <param name="Name">Representative name (used to name the output file).</param>
+    /// <param name="QueryText">The complete prompt text to send to the notebook.</param>
     public record NotebookQueryItem(string Name, string QueryText);
 }

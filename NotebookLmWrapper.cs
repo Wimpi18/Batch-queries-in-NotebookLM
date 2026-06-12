@@ -13,6 +13,9 @@ using NotebookLMBatch.Interfaces;
 
 namespace NotebookLMBatch
 {
+    /// <summary>
+    /// Wrapper for the NotebookLM MCP Client, implementing client connection, authentication retry and tool calling.
+    /// </summary>
     public class NotebookLmWrapper : INotebookLmClient, IAsyncDisposable
     {
         private readonly string _serverPath;
@@ -21,21 +24,22 @@ namespace NotebookLMBatch
         private McpClient? _client;
 
         /// <summary>
-        /// Inicializa una nueva instancia de <see cref="NotebookLmWrapper"/>.
+        /// Initializes a new instance of the <see cref="NotebookLmWrapper"/> class.
         /// </summary>
-        /// <param name="serverPath">Ruta del ejecutable del servidor MCP.</param>
-        /// <param name="authPath">Ruta del ejecutable del autenticador.</param>
+        /// <param name="serverPath">Path to the MCP server executable.</param>
+        /// <param name="authPath">Path to the authenticator executable.</param>
         public NotebookLmWrapper(string serverPath, string authPath)
         {
             _serverPath = serverPath ?? throw new ArgumentNullException(nameof(serverPath));
             _authPath = authPath ?? throw new ArgumentNullException(nameof(authPath));
         }
 
+        /// <inheritdoc />
         public async Task InitializeAsync(CancellationToken cancellationToken = default)
         {
-            Console.WriteLine("Iniciando el servidor MCP de NotebookLM...");
+            Console.WriteLine("Starting the NotebookLM MCP server...");
 
-            // Configurar el transporte stdio hacia el ejecutable de python/mcp
+            // Set up stdio transport pointing to the python/mcp executable
             _transport = new StdioClientTransport(
                 new StdioClientTransportOptions
                 {
@@ -44,13 +48,13 @@ namespace NotebookLMBatch
                 }
             );
 
-            Console.WriteLine("Estableciendo la conexión con el cliente MCP...");
+            Console.WriteLine("Establishing connection with MCP client...");
             _client = await McpClient.CreateAsync(_transport, cancellationToken: cancellationToken);
-            Console.WriteLine("Conexión MCP establecida exitosamente.");
+            Console.WriteLine("MCP connection successfully established.");
         }
 
         /// <summary>
-        /// Lista todas las libretas de NotebookLM.
+        /// Lists all notebooks in NotebookLM.
         /// </summary>
         public async Task<string> ListNotebooksAsync(
             int maxResults = 100,
@@ -59,12 +63,12 @@ namespace NotebookLMBatch
         {
             var arguments = new Dictionary<string, object?> { ["max_results"] = maxResults };
 
-            Console.WriteLine("Llamando a la herramienta 'notebook_list'...");
+            Console.WriteLine("Calling tool 'notebook_list'...");
             return await CallToolWithAuthRetryAsync("notebook_list", arguments, cancellationToken);
         }
 
         /// <summary>
-        /// Consulta una libreta de NotebookLM utilizando las fuentes existentes.
+        /// Queries a NotebookLM notebook using existing sources.
         /// </summary>
         public async Task<string> QueryNotebookAsync(
             string notebookId,
@@ -90,14 +94,12 @@ namespace NotebookLMBatch
             if (timeout.HasValue)
                 arguments["timeout"] = timeout.Value;
 
-            Console.WriteLine(
-                $"Llamando a la herramienta 'notebook_query' para la libreta: {notebookId}..."
-            );
+            Console.WriteLine($"Calling tool 'notebook_query' for notebook: {notebookId}...");
             return await CallToolWithAuthRetryAsync("notebook_query", arguments, cancellationToken);
         }
 
         /// <summary>
-        /// Crea una nueva libreta.
+        /// Creates a new notebook.
         /// </summary>
         public async Task<string> CreateNotebookAsync(
             string title,
@@ -106,9 +108,7 @@ namespace NotebookLMBatch
         {
             var arguments = new Dictionary<string, object?> { ["title"] = title };
 
-            Console.WriteLine(
-                $"Llamando a la herramienta 'notebook_create' con título: '{title}'..."
-            );
+            Console.WriteLine($"Calling tool 'notebook_create' with title: '{title}'...");
             return await CallToolWithAuthRetryAsync(
                 "notebook_create",
                 arguments,
@@ -117,7 +117,7 @@ namespace NotebookLMBatch
         }
 
         /// <summary>
-        /// Agrega una URL (sitio web o YouTube) como fuente a una libreta.
+        /// Adds a URL (website or YouTube) as a source to a notebook.
         /// </summary>
         public async Task<string> AddUrlSourceAsync(
             string notebookId,
@@ -131,9 +131,7 @@ namespace NotebookLMBatch
                 ["url"] = url,
             };
 
-            Console.WriteLine(
-                $"Llamando a la herramienta 'notebook_add_url' para agregar fuente: '{url}'..."
-            );
+            Console.WriteLine($"Calling tool 'notebook_add_url' to add source: '{url}'...");
             return await CallToolWithAuthRetryAsync(
                 "notebook_add_url",
                 arguments,
@@ -141,16 +139,12 @@ namespace NotebookLMBatch
             );
         }
 
-        /// <summary>
-        /// Recarga los tokens de autenticación desde el disco o memoria caché en el servidor MCP.
-        /// </summary>
+        /// <inheritdoc />
         public async Task<string> RefreshAuthAsync(CancellationToken cancellationToken = default)
         {
             EnsureInitialized();
             var arguments = new Dictionary<string, object?>();
-            Console.WriteLine(
-                "Llamando a la herramienta 'refresh_auth' para actualizar las credenciales..."
-            );
+            Console.WriteLine("Calling tool 'refresh_auth' to update credentials...");
             var result = await _client!.CallToolAsync(
                 "refresh_auth",
                 arguments,
@@ -160,7 +154,7 @@ namespace NotebookLMBatch
         }
 
         /// <summary>
-        /// Envía una llamada a herramienta MCP con soporte de reintento automático interactivo en caso de error de autenticación.
+        /// Sends an MCP tool call with support for interactive automatic retry in case of authentication errors.
         /// </summary>
         private async Task<string> CallToolWithAuthRetryAsync(
             string toolName,
@@ -184,11 +178,11 @@ namespace NotebookLMBatch
                     bool authSuccess = await HandleAuthErrorInteractiveAsync(cancellationToken);
                     if (authSuccess)
                     {
-                        // Intentar recargar credenciales en el servidor MCP
+                        // Attempt to reload credentials in the MCP server
                         await RefreshAuthAsync(cancellationToken);
 
-                        // Reintentar la llamada original
-                        Console.WriteLine($"Reintentando llamar a '{toolName}'...");
+                        // Retry the original tool call
+                        Console.WriteLine($"Retrying call to '{toolName}'...");
                         result = await _client.CallToolAsync(
                             toolName,
                             arguments,
@@ -205,11 +199,11 @@ namespace NotebookLMBatch
                 bool authSuccess = await HandleAuthErrorInteractiveAsync(cancellationToken);
                 if (authSuccess)
                 {
-                    // Intentar recargar credenciales en el servidor MCP
+                    // Attempt to reload credentials in the MCP server
                     await RefreshAuthAsync(cancellationToken);
 
-                    // Reintentar la llamada original
-                    Console.WriteLine($"Reintentando llamar a '{toolName}'...");
+                    // Retry the original tool call
+                    Console.WriteLine($"Retrying call to '{toolName}'...");
                     var result = await _client!.CallToolAsync(
                         toolName,
                         arguments,
@@ -222,7 +216,7 @@ namespace NotebookLMBatch
         }
 
         /// <summary>
-        /// Determina si un mensaje de error está relacionado con problemas de autenticación.
+        /// Determines if an error message is related to authentication issues.
         /// </summary>
         private bool IsAuthError(string text)
         {
@@ -238,7 +232,7 @@ namespace NotebookLMBatch
         }
 
         /// <summary>
-        /// Maneja un error de autenticación interactuando con el usuario para iniciar el asistente de inicio de sesión.
+        /// Handles an authentication error by interacting with the user to launch the login assistant.
         /// </summary>
         private async Task<bool> HandleAuthErrorInteractiveAsync(
             CancellationToken cancellationToken
@@ -246,9 +240,9 @@ namespace NotebookLMBatch
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine();
-            Console.WriteLine("⚠️ ERROR DE AUTENTICACIÓN DETECTADO:");
+            Console.WriteLine("⚠️ AUTHENTICATION ERROR DETECTED:");
             Console.WriteLine(
-                "El servidor de NotebookLM MCP indica que no hay credenciales activas o estas han expirado."
+                "The NotebookLM MCP server indicates that there are no active credentials or they have expired."
             );
             Console.ResetColor();
 
@@ -256,39 +250,39 @@ namespace NotebookLMBatch
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine(
-                    "No se puede iniciar el proceso interactivo porque la entrada de consola está redireccionada."
+                    "Cannot start the interactive process because console input is redirected."
                 );
                 Console.ResetColor();
                 return false;
             }
 
             Console.Write(
-                "¿Deseas iniciar el proceso de autenticación interactiva ahora mismo? (S/N): "
+                "Do you want to start the interactive authentication process now? (Y/N): "
             );
             string? response = Console.ReadLine();
             if (
                 string.IsNullOrEmpty(response)
                 || (
-                    !response.Trim().Equals("S", StringComparison.OrdinalIgnoreCase)
-                    && !response.Trim().Equals("y", StringComparison.OrdinalIgnoreCase)
+                    !response.Trim().Equals("Y", StringComparison.OrdinalIgnoreCase)
+                    && !response.Trim().Equals("S", StringComparison.OrdinalIgnoreCase)
                 )
             )
             {
-                Console.WriteLine("Autenticación cancelada por el usuario.");
+                Console.WriteLine("Authentication cancelled by the user.");
                 return false;
             }
 
             string authPath = GetAuthExecutablePath();
-            Console.WriteLine($"Iniciando autenticador en: '{authPath}'...");
+            Console.WriteLine($"Starting authenticator at: '{authPath}'...");
 
             try
             {
-                // Configurar proceso para que se ejecute en la misma consola
+                // Run the authenticator in the same console window
                 using var process = new System.Diagnostics.Process();
                 process.StartInfo = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = authPath,
-                    Arguments = "--file", // Modo recomendado que guía al usuario
+                    Arguments = "--file", // Recommended guided cookies import mode
                     UseShellExecute = false,
                     CreateNoWindow = false,
                 };
@@ -299,16 +293,14 @@ namespace NotebookLMBatch
                 if (process.ExitCode == 0)
                 {
                     Console.ForegroundColor = ConsoleColor.Green;
-                    Console.WriteLine("[✓] Autenticación completada con éxito.");
+                    Console.WriteLine("[✓] Authentication completed successfully.");
                     Console.ResetColor();
                     return true;
                 }
                 else
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine(
-                        $"Error: El autenticador terminó con código de salida: {process.ExitCode}"
-                    );
+                    Console.WriteLine($"Error: Authenticator exited with code: {process.ExitCode}");
                     Console.ResetColor();
                     return false;
                 }
@@ -316,14 +308,14 @@ namespace NotebookLMBatch
             catch (Exception ex)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"Error al intentar iniciar el autenticador: {ex.Message}");
+                Console.WriteLine($"Error trying to start the authenticator: {ex.Message}");
                 Console.ResetColor();
                 return false;
             }
         }
 
         /// <summary>
-        /// Obtiene la ruta física configurada para el ejecutable del autenticador de NotebookLM MCP.
+        /// Gets the configured physical path for the NotebookLM MCP authenticator executable.
         /// </summary>
         private string GetAuthExecutablePath()
         {
@@ -331,7 +323,7 @@ namespace NotebookLMBatch
         }
 
         /// <summary>
-        /// Extrae de forma segura el contenido de texto de un CallToolResult utilizando reflexión y JSON.
+        /// Safely extracts text content from a CallToolResult using reflection and JSON.
         /// </summary>
         private string ExtractTextFromResult(CallToolResult result)
         {
@@ -340,7 +332,7 @@ namespace NotebookLMBatch
 
             if (result.IsError == true)
                 Console.WriteLine(
-                    "Advertencia: El servidor MCP reportó un error durante la ejecución de la herramienta."
+                    "Warning: The MCP server reported an error during tool execution."
                 );
 
             var jsonOptions = new JsonSerializerOptions
@@ -351,10 +343,10 @@ namespace NotebookLMBatch
 
             string rawText = string.Empty;
 
-            // Si hay contenido estructurado, intentamos imprimirlo o considerarlo
+            // If structured content is present, serialize it
             if (result.StructuredContent.HasValue)
                 rawText = JsonSerializer.Serialize(result.StructuredContent.Value, jsonOptions);
-            // Recorrer los bloques de contenido (ContentBlocks)
+            // Iterate through content blocks
             else if (result.Content != null)
             {
                 var textParts = new List<string>();
@@ -363,7 +355,7 @@ namespace NotebookLMBatch
                     if (block == null)
                         continue;
 
-                    // Usar reflexión para encontrar cualquier propiedad tipo string que contenga el texto (usualmente 'Text')
+                    // Use reflection to find public string properties named 'Text' (typically present in content blocks)
                     var textProp = block
                         .GetType()
                         .GetProperty(
@@ -380,7 +372,7 @@ namespace NotebookLMBatch
                         }
                     }
 
-                    // Como alternativa de respaldo, buscar propiedades de tipo string o serializar el bloque completo
+                    // Fallback to searching all public string properties or serializing the block
                     var stringProps = block
                         .GetType()
                         .GetProperties(BindingFlags.Public | BindingFlags.Instance);
@@ -401,7 +393,6 @@ namespace NotebookLMBatch
 
                     if (!foundValue)
                     {
-                        // Si no se encuentra propiedad de texto directa, serializar el bloque
                         textParts.Add(JsonSerializer.Serialize(block, jsonOptions));
                     }
                 }
@@ -410,9 +401,9 @@ namespace NotebookLMBatch
                     rawText = string.Join(Environment.NewLine, textParts);
             }
             else
-                rawText = "No se recibió contenido legible del servidor MCP.";
+                rawText = "No readable content was received from the MCP server.";
 
-            // Desescapar secuencias Unicode literales (\uXXXX) si el servidor las devolvió crudas
+            // Unescape raw Unicode sequences (\uXXXX) if returned raw by the server
             try
             {
                 return Regex.Unescape(rawText);
@@ -428,7 +419,7 @@ namespace NotebookLMBatch
             if (_client == null)
             {
                 throw new InvalidOperationException(
-                    "El wrapper de NotebookLM no está inicializado. Llama a InitializeAsync() primero."
+                    "The NotebookLM wrapper is not initialized. Call InitializeAsync() first."
                 );
             }
         }

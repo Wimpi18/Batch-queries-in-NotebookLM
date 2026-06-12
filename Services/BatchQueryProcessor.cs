@@ -5,6 +5,9 @@ using NotebookLMBatch.Interfaces;
 
 namespace NotebookLMBatch.Services
 {
+    /// <summary>
+    /// Processes queries in batches using a specified query strategy.
+    /// </summary>
     public class BatchQueryProcessor
     {
         private readonly INotebookLmClient _client;
@@ -12,11 +15,11 @@ namespace NotebookLMBatch.Services
         private readonly IQueryProviderStrategy _strategy;
 
         /// <summary>
-        /// Inicializa una nueva instancia de <see cref="BatchQueryProcessor"/>.
+        /// Initializes a new instance of the <see cref="BatchQueryProcessor"/> class.
         /// </summary>
-        /// <param name="client">Cliente de la API de NotebookLM.</param>
-        /// <param name="writer">Escritor de resultados de consulta.</param>
-        /// <param name="strategy">Estrategia proveedora de las consultas.</param>
+        /// <param name="client">The NotebookLM API client.</param>
+        /// <param name="writer">The writer for query results.</param>
+        /// <param name="strategy">The query provider strategy.</param>
         public BatchQueryProcessor(
             INotebookLmClient client,
             IResultWriter writer,
@@ -29,24 +32,19 @@ namespace NotebookLMBatch.Services
         }
 
         /// <summary>
-        /// Procesa por lotes las consultas obtenidas mediante la estrategia para el ID de libreta provisto.
+        /// Processes the batch of queries obtained from the strategy for the specified notebook.
         /// </summary>
-        /// <param name="notebookId">ID de la libreta de NotebookLM.</param>
-        /// <param name="cancellationToken">Token de cancelación.</param>
+        /// <param name="notebookId">The target NotebookLM notebook UUID.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
         public async Task ProcessBatchAsync(
             string notebookId,
             CancellationToken cancellationToken = default
         )
         {
             if (string.IsNullOrEmpty(notebookId))
-                throw new ArgumentException(
-                    "El ID de libreta no puede estar vacío.",
-                    nameof(notebookId)
-                );
+                throw new ArgumentException("Notebook ID cannot be empty.", nameof(notebookId));
 
-            Console.WriteLine(
-                $"--- Iniciando procesamiento en lote para la libreta: {notebookId} ---"
-            );
+            Console.WriteLine($"--- Starting batch processing for notebook: {notebookId} ---");
             Console.WriteLine();
 
             var queries = await _strategy.GetQueriesAsync(cancellationToken);
@@ -56,22 +54,22 @@ namespace NotebookLMBatch.Services
                 if (queryItem == null || string.IsNullOrWhiteSpace(queryItem.Name))
                     continue;
 
-                Console.WriteLine($"Procesando tema/consulta: '{queryItem.Name}'...");
+                Console.WriteLine($"Processing topic/query: '{queryItem.Name}'...");
 
-                // Llamar al cliente de NotebookLM con el query de la estrategia
+                // Call the NotebookLM client using the prompt from the strategy
                 var queryResponse = await _client.QueryNotebookAsync(
                     notebookId,
                     queryItem.QueryText,
                     cancellationToken: cancellationToken
                 );
 
-                // Escribir el resultado usando el escritor abstraído
+                // Write the query response using the result writer
                 await _writer.WriteResultAsync(queryItem.Name, queryResponse);
                 Console.WriteLine();
             }
 
             Console.WriteLine(
-                "--- Procesamiento en lote completado. Todas las consultas fueron procesadas. ---"
+                "--- Batch processing completed. All queries have been processed. ---"
             );
         }
     }

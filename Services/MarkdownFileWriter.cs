@@ -5,27 +5,35 @@ using NotebookLMBatch.Interfaces;
 
 namespace NotebookLMBatch.Services
 {
+    /// <summary>
+    /// Writes query results as Markdown files to a specified output directory.
+    /// </summary>
     public class MarkdownFileWriter : IResultWriter
     {
         private readonly string _outputDirectory;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MarkdownFileWriter"/> class.
+        /// </summary>
+        /// <param name="outputDirectory">The target directory to save Markdown files.</param>
         public MarkdownFileWriter(string outputDirectory = "Outputs")
         {
             _outputDirectory =
                 outputDirectory ?? throw new ArgumentNullException(nameof(outputDirectory));
         }
 
+        /// <inheritdoc />
         public async Task WriteResultAsync(string topicName, string content)
         {
-            // Crear carpeta si no existe
+            // Create output directory if it does not exist
             Directory.CreateDirectory(_outputDirectory);
 
-            // Sanitizar el nombre del tema para generar un nombre de archivo seguro en Windows
+            // Sanitize topic name to generate a safe Windows file name
             string safeFileName =
                 string.Join("_", topicName.Split(Path.GetInvalidFileNameChars())) + ".md";
             string outputPath = Path.Combine(_outputDirectory, safeFileName);
 
-            // Mitigación Path Traversal: Asegurar que la ruta destino esté estrictamente dentro de la carpeta de salida
+            // Path Traversal Mitigation: Ensure the destination path is strictly within the output directory
             string absoluteOutputDir = Path.GetFullPath(_outputDirectory);
             string absoluteOutputPath = Path.GetFullPath(outputPath);
             if (
@@ -36,15 +44,15 @@ namespace NotebookLMBatch.Services
             )
             {
                 throw new UnauthorizedAccessException(
-                    $"Intento de Path Traversal detectado: La ruta '{absoluteOutputPath}' está fuera de la carpeta '{absoluteOutputDir}'."
+                    $"Path Traversal attempt detected: The path '{absoluteOutputPath}' is outside the directory '{absoluteOutputDir}'."
                 );
             }
 
-            // Guardar la respuesta
+            // Save the response
             await File.WriteAllTextAsync(outputPath, content);
 
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"[✓] Guardado en: {outputPath}");
+            Console.WriteLine($"[✓] Saved to: {outputPath}");
             Console.ResetColor();
         }
     }

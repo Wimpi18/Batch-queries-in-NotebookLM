@@ -5,15 +5,17 @@ using System.Threading.Tasks;
 namespace NotebookLMBatch.Interfaces
 {
     /// <summary>
-    /// Define la estrategia para obtener las consultas que serán procesadas por lotes.
+    /// Defines the strategy contract to obtain queries for batch processing.
     /// </summary>
     public interface IQueryProviderStrategy
     {
         /// <summary>
-        /// Obtiene de forma asíncrona la lista de consultas a procesar.
+        /// Asynchronously retrieves the list of queries to be processed.
         /// </summary>
-        /// <param name="cancellationToken">Token de cancelación.</param>
-        /// <returns>Una colección de elementos de consulta.</returns>
-        Task<IEnumerable<NotebookQueryItem>> GetQueriesAsync(CancellationToken cancellationToken = default);
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>A collection of query items.</returns>
+        Task<IEnumerable<NotebookQueryItem>> GetQueriesAsync(
+            CancellationToken cancellationToken = default
+        );
     }
 }

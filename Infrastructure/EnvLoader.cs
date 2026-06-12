@@ -3,8 +3,15 @@ using System.IO;
 
 namespace NotebookLMBatch.Infrastructure
 {
+    /// <summary>
+    /// Utility class to load environment variables from a local .env file.
+    /// </summary>
     public static class EnvLoader
     {
+        /// <summary>
+        /// Loads environment variables from the specified file.
+        /// </summary>
+        /// <param name="filePath">The path to the .env file.</param>
         public static void Load(string filePath)
         {
             if (!File.Exists(filePath))
@@ -14,7 +21,7 @@ namespace NotebookLMBatch.Infrastructure
             if (fileInfo.Length > 10 * 1024)
             {
                 throw new InvalidOperationException(
-                    "El archivo .env excede el tamaño máximo permitido por seguridad (10 KB)."
+                    "The .env file exceeds the maximum allowed size for security reasons (10 KB)."
                 );
             }
 
