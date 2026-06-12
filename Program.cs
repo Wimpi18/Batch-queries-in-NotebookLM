@@ -119,35 +119,9 @@ namespace NotebookLMBatch
             Console.WriteLine($"Selected strategy: '{options.Strategy}'");
             Console.WriteLine();
 
-            // Resolve query strategy based on arguments
-            IQueryProviderStrategy strategy;
-            if (options.Strategy.Equals("topics", StringComparison.OrdinalIgnoreCase))
-            {
-                strategy = new DefaultTopicsQueryStrategy(
-                    TopicsConfig.Topics,
-                    PromptConfig.BasePrompt
-                );
-            }
-            else if (options.Strategy.Equals("book", StringComparison.OrdinalIgnoreCase))
-            {
-                Console.WriteLine($"Loading book config from: '{options.ConfigPath}'");
-                strategy = new BookChaptersQueryStrategy(
-                    options.ConfigPath,
-                    PromptConfig.BookChapterPromptTemplate
-                );
-            }
-            else
-            {
-                Console.ForegroundColor = ConsoleColor.Yellow;
-                Console.WriteLine(
-                    $"Warning: Unknown strategy '{options.Strategy}'. Falling back to 'topics' by default."
-                );
-                Console.ResetColor();
-                strategy = new DefaultTopicsQueryStrategy(
-                    TopicsConfig.Topics,
-                    PromptConfig.BasePrompt
-                );
-            }
+            // Resolve query strategy based on arguments using the Strategy Factory (SOLID OCP compliant)
+            IQueryStrategyFactory strategyFactory = new QueryStrategyFactory();
+            IQueryProviderStrategy strategy = strategyFactory.Create(options);
 
             await using var notebookClient = new NotebookLmWrapper(serverPath, authPath);
             var resultWriter = new MarkdownFileWriter("Outputs");
