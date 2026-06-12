@@ -1,25 +1,26 @@
 {
+  "$schema": "./book-chapters.schema.json",
   "bookTitle": "C# 13 and .NET 9 Modern Cross-Platform Development Fundamentals",
   "chapters": [
     {
-      "chapterNumber": "7.1",
-      "chapterName": "Writing functions"
+      "chapterNumber": "8.1",
+      "chapterName": "Working with numbers"
     },
     {
-      "chapterNumber": "7.2",
-      "chapterName": "Debugging during development"
+      "chapterNumber": "8.2",
+      "chapterName": "Working with text"
     },
     {
-      "chapterNumber": "7.3",
-      "chapterName": "Hot reloading during development"
+      "chapterNumber": "8.3",
+      "chapterName": "Pattern matching with regular expressions"
     },
     {
-      "chapterNumber": "7.4",
-      "chapterName": "Unit testing"
+      "chapterNumber": "8.4",
+      "chapterName": "Storing multiple objects in collections"
     },
     {
-      "chapterNumber": "7.5",
-      "chapterName": "Throwing and catching exceptions in functions"
+      "chapterNumber": "8.5",
+      "chapterName": "Working with spans, indexes, and ranges"
     }
   ]
 }

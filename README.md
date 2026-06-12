@@ -2,14 +2,15 @@
 
 This project is a C# automation tool designed to interact with Google NotebookLM via the **Model Context Protocol (MCP)**. It enables you to perform sequential batch queries on a specific notebook and automatically saves the results as formatted Markdown files in an organized directory.
 
-The application is built in compliance with SOLID principles and leverages design patterns like **Strategy** to provide extensibility for query generation from multiple sources via command-line arguments.
+The application is built in compliance with SOLID principles, leveraging the **Strategy Pattern** and a **Strategy Factory** to enable seamless extension of query sources without modifying the main execution flow (complying with the Open-Closed Principle).
 
 ---
 
 ## Key Features
 
 - **Batch Query Processing**: Automatically query multiple topics sequentially without manual intervention.
-- **Strategy Pattern**: Extensible architecture to easily switch between query providers (comes with a default topics-based strategy and is ready for filesystem/external sources).
+- **Open-Closed Strategy Factory**: Dynamic factory registration to support new query strategies without changing the application's core logic.
+- **Book Chapters Configuration**: Execute queries for structured book chapters loaded from a local JSON file (includes autocomplete schema validation).
 - **Interactive Authentication**: Automatically detects authentication failures (expired session or missing cookies), prompts the user, runs the Python login assistant directly in the same console window, and transparently retries the failed operation upon completion.
 - **Process & Input Validation**: Hardened against process hijacking and Path Traversal vulnerabilities by physically validating paths prior to execution.
 
@@ -36,11 +37,12 @@ This application relies on the unofficial community-developed MCP server to inte
 
 ## Configuration (How-to Guide)
 
-1. Duplicate the `.env.example` template file in the root directory and rename it to `.env`:
-   ```bash
-   copy .env.example .env
-   ```
-2. Open the `.env` file and set the actual values for the configuration variables:
+### 1. Environment Settings
+Duplicate the `.env.example` template file in the root directory and rename it to `.env`:
+```bash
+copy .env.example .env
+```
+Open the `.env` file and set the actual values for the configuration variables:
 
 | Variable | Description | Example Value |
 | :--- | :--- | :--- |
@@ -50,6 +52,29 @@ This application relies on the unofficial community-developed MCP server to inte
 
 > [!TIP]
 > You can retrieve the **`ID_NOTEBOOK`** by opening your notebook on [NotebookLM](https://notebooklm.google.com/) and copying the alphanumeric string at the end of the URL from your browser's address bar: `https://notebooklm.google.com/notebook/<YOUR_NOTEBOOK_ID>`.
+
+### 2. Book Chapters JSON Configuration
+When running the `book` strategy, chapters and book metadata are loaded from a local JSON file (default: `book-chapters.json`). 
+
+A JSON Schema (book-chapters.schema.json) is provided in the repository to enable validation and autocompletion in modern IDEs (such as VS Code, Visual Studio, or Rider).
+
+Ensure your JSON configuration references the schema using the `$schema` key:
+```json
+{
+  "$schema": "./book-chapters.schema.json",
+  "bookTitle": "C# 13 and .NET 9 Modern Cross-Platform Development Fundamentals",
+  "chapters": [
+    {
+      "chapterNumber": "7.1",
+      "chapterName": "Writing functions"
+    },
+    {
+      "chapterNumber": "7.2",
+      "chapterName": "Debugging during development"
+    }
+  ]
+}
+```
 
 ---
 
@@ -67,17 +92,22 @@ The script uses `CommandLineParser` to handle CLI arguments. You can view the av
 dotnet run -- --help
 ```
 
-### 3. Run Batch Processing
-Run the application with the default strategy (`topics`, which uses the list defined in `TopicsConfig.cs`):
-```bash
-# Run with default options (implicitly selects topics strategy)
-dotnet run
+### 3. Run Batch Processing Strategies
 
-# Or explicitly select the strategy
+#### Option A: Run default Topics Strategy
+Query static topics specified in `TopicsConfig.cs`:
+```bash
+# Explicit strategy selection
 dotnet run -- --strategy topics
 ```
 
-All responses from NotebookLM will be sanitized and saved inside the `Outputs/` directory as `.md` files named after each topic.
+#### Option B: Run Book Chapters Strategy
+Query structured chapters defined in your JSON config file. This strategy automatically constructs structured queries and prepends book metadata headers to the output Markdown files:
+```bash
+dotnet run -- --strategy book --config book-chapters.json
+```
+
+All responses from NotebookLM will be saved inside the `Outputs/` directory as `.md` files named after each topic or chapter (e.g., `Outputs\7.1 - Writing functions.md`).
 
 ---
 
@@ -103,7 +133,7 @@ graph TD
     K --> C
 ```
 
-1. **Detection**: During any tool call, the client wrapper intercepts errors containing authentication keywords (e.g. `unauthorized`, `cookie`, `token`, `auth`, `login` or `No authentication found`).
+1. **Detection**: During any tool call, the client wrapper intercepts errors containing authentication keywords.
 2. **Interactive Prompt**: It suspends the batch and prompts you: `Do you want to start the interactive authentication process now? (Y/N): `.
 3. **Session Refresh**: If confirmed, it spawns `notebooklm-mcp-auth.exe --file` in the current terminal window. The interactive Python tool guides you to copy cookies from Chrome and import them.
 4. **Automatic Resume**: Once the authenticator exits successfully (code `0`), C# calls the MCP `refresh_auth` tool to reload the new cookies, and instantly retries the query that failed, seamlessly resuming the batch.
@@ -112,55 +142,61 @@ graph TD
 
 ## Architecture & Extensibility (Explanation & Reference)
 
-The batch processing loop is decoupled from the prompt source using the **Strategy Pattern**:
+The batch processing loop is decoupled from the prompt source using the **Strategy Pattern** and a **Strategy Factory**:
 
 ```
-           ┌───────────────────────┐
-           │  BatchQueryProcessor  │
-           └───────────┬───────────┘
-                       │ (uses)
-                       ▼
-          ┌─────────────────────────┐
-          │  IQueryProviderStrategy │
-          └────────────┬────────────┘
-                       │ (implement)
-         ┌─────────────┴─────────────┐
-         ▼                           ▼
-┌───────────────────────────┐  ┌───────────────────────────┐
-│ DefaultTopicsQueryStrategy│  │    [New Strategy]         │
-│     (Static C# Topics)    │  │ (e.g. FileSystem, DB)     │
-└───────────────────────────┘  └───────────────────────────┘
+                       ┌───────────────────────┐
+                       │  BatchQueryProcessor  │
+                       └───────────┬───────────┘
+                                   │ (uses)
+                                   ▼
+                      ┌─────────────────────────┐
+                      │  IQueryProviderStrategy │
+                      └────────────┬────────────┘
+                                   │ (resolves via factory)
+                                   ▼
+                      ┌─────────────────────────┐
+                      │  IQueryStrategyFactory  │
+                      └────────────┬────────────┘
+                                   │ (creates)
+                     ┌─────────────┴─────────────┐
+                     ▼                           ▼
+           ┌───────────────────┐       ┌───────────────────┐
+           │DefaultTopicsQuery │       │BookChaptersQuery  │
+           │     Strategy      │       │     Strategy      │
+           └───────────────────┘       └───────────────────┘
 ```
 
-- **`IQueryProviderStrategy`**: The interface that requires a `GetQueriesAsync` method returning a collection of `NotebookQueryItem`s.
-- **`DefaultTopicsQueryStrategy`**: Retrieves topics from `TopicsConfig.cs` and formats them using the template in `PromptConfig.cs`.
+- **`IQueryProviderStrategy`**: Defines the contract for generating lists of queries.
+- **`IQueryStrategyFactory` / `QueryStrategyFactory`**: Implements the factory pattern to register and construct strategies dynamically, ensuring the application remains Open-Closed (OCP compliant).
 
 ### How to Add a New Strategy (How-to Guide)
 
-If you want to read prompts from a folder of text files in the future, follow these 3 steps:
+To introduce a new strategy (e.g., loading queries from a SQL database or a directory of Markdown files):
 
-1. **Create the Strategy Class**: Create a class implementing `IQueryProviderStrategy` and pass the folder path in the constructor:
+1. **Create the Strategy Class**: Create a class implementing `IQueryProviderStrategy`:
    ```csharp
-   public class FileSystemQueryStrategy : IQueryProviderStrategy
+   public class DatabaseQueryStrategy : IQueryProviderStrategy
    {
-       private readonly string _folderPath;
-       public FileSystemQueryStrategy(string folderPath) => _folderPath = folderPath;
+       private readonly string _connectionString;
+       public DatabaseQueryStrategy(string connectionString) => _connectionString = connectionString;
 
        public async Task<IEnumerable<NotebookQueryItem>> GetQueriesAsync(CancellationToken cancellationToken = default)
        {
-           // Logic to read files and return NotebookQueryItems
+           // Logic to load queries from DB
        }
    }
    ```
-2. **Define Options in CommandLineOptions**: Add a new option to `CommandLineOptions.cs`:
+
+2. **Define Options in CommandLineOptions**: Add a new option to CommandLineOptions.cs:
    ```csharp
-   [Option('f', "folder", HelpText = "Path to folder containing query files.")]
-   public string FolderPath { get; set; } = "";
+   [Option('d', "connection", HelpText = "Database connection string.")]
+   public string ConnectionString { get; set; } = "";
    ```
-3. **Resolve Strategy in Program.cs**: Modify the `RunOptionsAsync` method in `Program.cs` to resolve the strategy:
+
+3. **Register in QueryStrategyFactory**: Go to QueryStrategyFactory.cs and register the strategy in the constructor:
    ```csharp
-   if (options.Strategy.Equals("filesystem", StringComparison.OrdinalIgnoreCase))
-   {
-       strategy = new FileSystemQueryStrategy(options.FolderPath);
-   }
+   Register("db", options => new DatabaseQueryStrategy(options.ConnectionString));
    ```
+
+*Note: You do not need to modify Program.cs at all!*
