@@ -4,11 +4,11 @@
   "chapters": [
     {
       "chapterNumber": "1",
-      "chapterName": " to GitHub Actions"
+      "chapterName": "Introduction to GitHub Actions"
     },
     {
       "chapterNumber": "2",
-      "chapterName": "Hands-on: My first Actions workflow"
+      "chapterName": "Hands-on My first Actions workflow"
     },
     {
       "chapterNumber": "3",

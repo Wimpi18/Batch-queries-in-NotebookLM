@@ -58,10 +58,6 @@ namespace NotebookLMBatch
             + "\n"
             + CommonInstructions
             + "\n"
-            + @"1. TÍTULO EN ESPAÑOL
-            Coloca el título del tema en español al principio de la respuesta.
-            "
-            + "\n"
             + CommonBodySections;
 
         /// <summary>
