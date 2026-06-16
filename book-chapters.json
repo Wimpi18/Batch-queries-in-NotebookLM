@@ -1,26 +1,54 @@
 {
   "$schema": "./book-chapters.schema.json",
-  "bookTitle": "C# 13 and .NET 9 Modern Cross-Platform Development Fundamentals",
+  "bookTitle": "GitHub Actions in Action - Michael Kaufmann, Rob Bos, Marcel de Vries",
   "chapters": [
     {
-      "chapterNumber": "8.1",
-      "chapterName": "Working with numbers"
+      "chapterNumber": "1",
+      "chapterName": " to GitHub Actions"
     },
     {
-      "chapterNumber": "8.2",
-      "chapterName": "Working with text"
+      "chapterNumber": "2",
+      "chapterName": "Hands-on: My first Actions workflow"
     },
     {
-      "chapterNumber": "8.3",
-      "chapterName": "Pattern matching with regular expressions"
+      "chapterNumber": "3",
+      "chapterName": "Workflows"
     },
     {
-      "chapterNumber": "8.4",
-      "chapterName": "Storing multiple objects in collections"
+      "chapterNumber": "4",
+      "chapterName": "GitHub Actions"
     },
     {
-      "chapterNumber": "8.5",
-      "chapterName": "Working with spans, indexes, and ranges"
+      "chapterNumber": "5",
+      "chapterName": "Runners"
+    },
+    {
+      "chapterNumber": "6",
+      "chapterName": "Self-hosted runners"
+    },
+    {
+      "chapterNumber": "7",
+      "chapterName": "Managing your self-hosted runners"
+    },
+    {
+      "chapterNumber": "8",
+      "chapterName": "Continuous integration"
+    },
+    {
+      "chapterNumber": "9",
+      "chapterName": "Continuous delivery"
+    },
+    {
+      "chapterNumber": "10",
+      "chapterName": "Security"
+    },
+    {
+      "chapterNumber": "10",
+      "chapterName": "Compliance"
+    },
+    {
+      "chapterNumber": "11",
+      "chapterName": "Improving workflow performance and costs"
     }
   ]
 }
