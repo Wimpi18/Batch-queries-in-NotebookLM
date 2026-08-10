@@ -47,7 +47,7 @@ Open the `.env` file and set the actual values for the configuration variables:
 | Variable | Description | Example Value |
 | :--- | :--- | :--- |
 | **`NOTEBOOKLM_SERVER_PATH`** | Absolute path to the MCP server executable. | `C:\Users\<User>\AppData\Roaming\Python\Python314\Scripts\notebooklm-mcp.exe` |
-| **`NOTEBOOKLM_AUTH_PATH`** | Absolute path to the auth assistant executable. | `C:\Users\<User>\AppData\Roaming\Python\Python314\Scripts\notebooklm-mcp-auth.exe` |
+| **`NOTEBOOKLM_AUTH_PATH`** | Absolute path to the unified CLI executable (`nlm.exe`). | `C:\Users\<User>\AppData\Roaming\Python\Python314\Scripts\nlm.exe` |
 | **`ID_NOTEBOOK`** | Unique UUID of your NotebookLM notebook. | `b4bf0ade-8530-4c55-88e5-985cf57d0733` |
 
 > [!TIP]
@@ -113,7 +113,7 @@ All responses from NotebookLM will be saved inside the `Outputs/` directory as `
 
 ## Interactive Authentication Flow (Explanation)
 
-Since NotebookLM does not have an official API, the MCP server automates browser actions using your Chrome profile cookies. When cookies expire or if you run the script for the first time, an authentication error will occur.
+Since NotebookLM does not have an official API, the MCP server interacts with NotebookLM using your session cookies. When cookies expire or if you run the script for the first time, an authentication error will occur.
 
 This application handles authentication recovery gracefully:
 
@@ -122,21 +122,28 @@ graph TD
     A[C# sends query to NotebookLM] --> B{Auth error?}
     B -- No --> C[Save Markdown to Outputs/]
     B -- Yes (IsAuthError) --> D[Suspend batch & prompt in console]
-    D --> E{Confirm auth? Y/N}
-    E -- No (N) --> F[Exit execution with error]
-    E -- Yes (Y) --> G[Launch notebooklm-mcp-auth.exe]
-    G --> H[Chrome launches automatically & extracts cookies]
-    H --> I{Success?}
-    I -- No --> F
-    I -- Yes --> J[C# calls refresh_auth via MCP]
-    J --> K[Retry original query]
-    K --> C
+    D --> E{Choose Auth Mode 1-4}
+    E -- Cancel (4) --> F[Exit execution safely]
+    E -- Automatic (1) --> G[Launch nlm login]
+    E -- Manual (2) --> H[Launch nlm login --manual]
+    E -- Clear & Re-login (3) --> I[Launch nlm login --clear]
+    G --> J[Browser launches & captures session]
+    H --> J
+    I --> J
+    J --> K{Success?}
+    K -- No --> F
+    K -- Yes --> L[C# calls refresh_auth via MCP]
+    L --> M[Retry original query]
+    M --> C
 ```
 
 1. **Detection**: During any tool call, the client wrapper intercepts errors containing authentication keywords.
-2. **Interactive Prompt**: It suspends the batch and prompts you: `Do you want to start the interactive authentication process now? (Y/N): `.
-3. **Session Refresh**: If confirmed, it spawns `notebooklm-mcp-auth.exe` (in Auto Mode) in the current terminal window. This automatically launches Chrome and extracts your cookies via Chrome DevTools (make sure to close Chrome before starting if requested by the tool).
-4. **Automatic Resume**: Once the authenticator exits successfully (code `0`), C# calls the MCP `refresh_auth` tool to reload the new cookies, and instantly retries the query that failed, seamlessly resuming the batch.
+2. **Interactive Menu**: It suspends the batch and prompts you with options:
+   - `[1] Automatic Browser Login (nlm login)`: Launches Chrome/Edge/Brave and captures cookies automatically.
+   - `[2] Manual Cookie Import (nlm login --manual)`: Guided instructions to copy and paste cookies from DevTools Network tab.
+   - `[3] Clear Profile & Re-login (nlm login --clear)`: Deletes cached profile data before logging in.
+   - `[4] Cancel`: Safely aborts the batch to prevent creating corrupted output files.
+3. **Session Refresh**: Once `nlm login` exits successfully (code `0`), C# calls the MCP `refresh_auth` tool to reload the new cookies into the server session, and instantly retries the query that failed, seamlessly resuming the batch.
 
 ---
 

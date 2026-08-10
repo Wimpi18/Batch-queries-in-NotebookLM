@@ -1,54 +1,24 @@
 {
   "$schema": "./book-chapters.schema.json",
-  "bookTitle": "GitHub Actions in Action - Michael Kaufmann, Rob Bos, Marcel de Vries",
+  "bookTitle": "Domain-Driven Design Tackling Complexity in the Heart of Software - Eric Evans",
   "chapters": [
-    {
-      "chapterNumber": "1",
-      "chapterName": "Introduction to GitHub Actions"
-    },
-    {
-      "chapterNumber": "2",
-      "chapterName": "Hands-on My first Actions workflow"
-    },
-    {
-      "chapterNumber": "3",
-      "chapterName": "Workflows"
-    },
-    {
-      "chapterNumber": "4",
-      "chapterName": "GitHub Actions"
-    },
-    {
-      "chapterNumber": "5",
-      "chapterName": "Runners"
-    },
-    {
-      "chapterNumber": "6",
-      "chapterName": "Self-hosted runners"
-    },
-    {
-      "chapterNumber": "7",
-      "chapterName": "Managing your self-hosted runners"
-    },
-    {
-      "chapterNumber": "8",
-      "chapterName": "Continuous integration"
-    },
-    {
-      "chapterNumber": "9",
-      "chapterName": "Continuous delivery"
-    },
-    {
-      "chapterNumber": "10",
-      "chapterName": "Security"
-    },
-    {
-      "chapterNumber": "10",
-      "chapterName": "Compliance"
-    },
-    {
-      "chapterNumber": "11",
-      "chapterName": "Improving workflow performance and costs"
-    }
+    {"chapterNumber": "Chapter One", "chapterName": "Crunching Knowledge"}, 
+    {"chapterNumber": "Chapter Two", "chapterName": "Communication and the Use of Language"}, 
+    {"chapterNumber": "Chapter Three", "chapterName": "Binding Model and Implementation"}, 
+    {"chapterNumber": "Chapter Four", "chapterName": "Isolating the Domain"}, 
+    {"chapterNumber": "Chapter Five", "chapterName": "A Model Expressed in Software"}, 
+    {"chapterNumber": "Chapter Six", "chapterName": "The Life Cycle of a Domain Object"}, 
+    {"chapterNumber": "Chapter Seven", "chapterName": "Using the Language: An Extended Example"}, 
+    {"chapterNumber": "Chapter Eight", "chapterName": "Breakthrough"}, 
+    {"chapterNumber": "Chapter Nine", "chapterName": "Making Implicit Concepts Explicit"}, 
+    {"chapterNumber": "Chapter Ten", "chapterName": "Supple Design"}, 
+    {"chapterNumber": "Chapter Eleven", "chapterName": "Applying Analysis Patterns"}, 
+    {"chapterNumber": "Chapter Twelve", "chapterName": "Relating Design Patterns to the Model"}, 
+    {"chapterNumber": "Chapter Thirteen", "chapterName": "Refactoring Toward Deeper Insight"}, 
+    {"chapterNumber": "Chapter Fourteen", "chapterName": "Maintaining Model Integrity"}, 
+    {"chapterNumber": "Chapter Fifteen", "chapterName": "Distillation"}, 
+    {"chapterNumber": "Chapter Sixteen", "chapterName": "Large-Scale Structure"}, 
+    {"chapterNumber": "Chapter Seventeen", "chapterName": "Bringing the Strategy Together"}, 
+    {"chapterNumber": "Chapter Eighteen", "chapterName": "Conclusion"}
   ]
 }

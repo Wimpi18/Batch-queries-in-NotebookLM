@@ -190,9 +190,19 @@ namespace NotebookLMBatch
                         );
                         return ExtractTextFromResult(result);
                     }
+                    else
+                    {
+                        throw new UnauthorizedAccessException(
+                            $"Authentication was cancelled or failed. Cannot proceed with tool call '{toolName}'."
+                        );
+                    }
                 }
 
                 return textResult;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw;
             }
             catch (Exception ex) when (IsAuthError(ex.Message, true))
             {
@@ -211,7 +221,10 @@ namespace NotebookLMBatch
                     );
                     return ExtractTextFromResult(result);
                 }
-                throw;
+                throw new UnauthorizedAccessException(
+                    $"Authentication was cancelled or failed: {ex.Message}",
+                    ex
+                );
             }
         }
 
@@ -229,7 +242,16 @@ namespace NotebookLMBatch
             if (
                 text.Contains("Authentication expired", StringComparison.OrdinalIgnoreCase)
                 || text.Contains("No authentication found", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("No cached tokens found", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("Profile not found", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("ClientAuthenticationError", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("AuthenticationError", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("nlm login", StringComparison.OrdinalIgnoreCase)
                 || text.Contains("notebooklm-mcp-auth", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("RPC Error 16", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("re-authenticate", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("credentials are no longer valid", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("NOT LOGGED IN", StringComparison.OrdinalIgnoreCase)
             )
             {
                 return true;
@@ -242,7 +264,9 @@ namespace NotebookLMBatch
                     || text.Contains("cookie", StringComparison.OrdinalIgnoreCase)
                     || text.Contains("token", StringComparison.OrdinalIgnoreCase)
                     || text.Contains("login", StringComparison.OrdinalIgnoreCase)
-                    || text.Contains("unauthorized", StringComparison.OrdinalIgnoreCase);
+                    || text.Contains("unauthorized", StringComparison.OrdinalIgnoreCase)
+                    || text.Contains("401", StringComparison.OrdinalIgnoreCase)
+                    || text.Contains("403", StringComparison.OrdinalIgnoreCase);
             }
 
             return false;
@@ -257,9 +281,9 @@ namespace NotebookLMBatch
         {
             Console.ForegroundColor = ConsoleColor.Yellow;
             Console.WriteLine();
-            Console.WriteLine("⚠️ AUTHENTICATION ERROR DETECTED:");
+            Console.WriteLine("⚠️ AUTHENTICATION REQUIRED / EXPIRED:");
             Console.WriteLine(
-                "The NotebookLM MCP server indicates that there are no active credentials or they have expired."
+                "The NotebookLM MCP server requires active credentials or the session has expired."
             );
             Console.ResetColor();
 
@@ -273,24 +297,47 @@ namespace NotebookLMBatch
                 return false;
             }
 
-            Console.Write(
-                "Do you want to start the interactive authentication process now? (Y/N): "
-            );
-            string? response = Console.ReadLine();
-            if (
-                string.IsNullOrEmpty(response)
-                || (
-                    !response.Trim().Equals("Y", StringComparison.OrdinalIgnoreCase)
-                    && !response.Trim().Equals("S", StringComparison.OrdinalIgnoreCase)
-                )
-            )
+            Console.WriteLine();
+            Console.WriteLine("Select an authentication method:");
+            Console.WriteLine("  [1] Automatic Browser Login (nlm login) - Launches Chrome/Edge/Brave and captures session");
+            Console.WriteLine("  [2] Manual Cookie Import (nlm login --manual) - Guided DevTools cookie paste");
+            Console.WriteLine("  [3] Clear Profile & Re-login (nlm login --clear) - Clears stale cookies and re-authenticates");
+            Console.WriteLine("  [4] Cancel");
+            Console.Write("Option (1-4) [default: 1]: ");
+
+            string? choice = Console.ReadLine()?.Trim();
+            if (string.IsNullOrEmpty(choice))
             {
-                Console.WriteLine("Authentication cancelled by the user.");
-                return false;
+                choice = "1";
+            }
+
+            string authArgs;
+            switch (choice)
+            {
+                case "1":
+                    authArgs = "login";
+                    break;
+                case "2":
+                    authArgs = "login --manual";
+                    break;
+                case "3":
+                    authArgs = "login --clear";
+                    break;
+                case "4":
+                case "q":
+                case "Q":
+                case "N":
+                case "n":
+                    Console.WriteLine("Authentication cancelled by the user.");
+                    return false;
+                default:
+                    Console.WriteLine("Invalid selection. Authentication cancelled.");
+                    return false;
             }
 
             string authPath = GetAuthExecutablePath();
-            Console.WriteLine($"Starting authenticator at: '{authPath}'...");
+            Console.WriteLine($"Starting authenticator: '{authPath} {authArgs}'...");
+            Console.WriteLine();
 
             try
             {
@@ -299,7 +346,7 @@ namespace NotebookLMBatch
                 process.StartInfo = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = authPath,
-                    Arguments = "", // Runs in Auto mode (automatic Chrome DevTools extraction)
+                    Arguments = authArgs,
                     UseShellExecute = false,
                     CreateNoWindow = false,
                 };
@@ -310,6 +357,7 @@ namespace NotebookLMBatch
                 if (process.ExitCode == 0)
                 {
                     Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine();
                     Console.WriteLine("[✓] Authentication completed successfully.");
                     Console.ResetColor();
                     return true;
@@ -317,6 +365,7 @@ namespace NotebookLMBatch
                 else
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine();
                     Console.WriteLine($"Error: Authenticator exited with code: {process.ExitCode}");
                     Console.ResetColor();
                     return false;

@@ -105,13 +105,31 @@ namespace NotebookLMBatch
             // Validate that the authenticator executable physically exists on disk
             if (!File.Exists(authPath))
             {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine(
-                    $"Error: The specified authenticator executable does not exist at path: '{authPath}'"
-                );
-                Console.WriteLine("Please verify the NOTEBOOKLM_AUTH_PATH in your .env file.");
-                Console.ResetColor();
-                return;
+                // Fallback attempt: check if nlm.exe exists in the same directory (migration from legacy notebooklm-mcp-auth)
+                string? authDir = Path.GetDirectoryName(authPath);
+                string nlmCandidate = !string.IsNullOrEmpty(authDir)
+                    ? Path.Combine(authDir, "nlm.exe")
+                    : "nlm.exe";
+
+                if (File.Exists(nlmCandidate))
+                {
+                    Console.ForegroundColor = ConsoleColor.Cyan;
+                    Console.WriteLine(
+                        $"Note: Legacy auth path '{authPath}' not found, automatically using modern CLI at: '{nlmCandidate}'"
+                    );
+                    Console.ResetColor();
+                    authPath = nlmCandidate;
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine(
+                        $"Error: The specified authenticator executable does not exist at path: '{authPath}'"
+                    );
+                    Console.WriteLine("Please verify the NOTEBOOKLM_AUTH_PATH in your .env file (points to nlm.exe).");
+                    Console.ResetColor();
+                    return;
+                }
             }
 
             Console.WriteLine($"Using server path: '{serverPath}'");
