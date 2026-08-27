@@ -78,29 +78,33 @@ Ensure your JSON configuration references the schema using the `$schema` key:
 ```
 
 ### 3. Multi-Book Roadmap JSON Configuration
-When running the `roadmap` strategy, ordered phases, sub-milestones, authors, and books are loaded from a local JSON file (default: `roadmap.json`).
+When running the `roadmap` strategy, ordered phases, books, authors, and chapter-by-chapter reading lists are loaded from a local JSON file (default: `roadmap.json`).
 
 A JSON Schema (`roadmap.schema.json`) is provided in the repository to enable validation and autocompletion:
 ```json
 {
   "$schema": "./roadmap.schema.json",
   "roadmapTitle": "Event Sourcing & CQRS Architecture",
-  "targetContext": ".NET 10 / C# 14 Clean Architecture",
   "description": "Learning path across 7 canonical books",
   "phases": [
     {
       "phaseNumber": "Fase 1",
-      "phaseName": "Fundamentos y Cambio de Paradigma",
-      "steps": [
+      "phaseName": "El Cambio de Paradigma (De Estado Mutable a Hechos Inmutables)",
+      "description": "Introducción al pensamiento centrado en eventos.",
+      "objective": "Comprender la separación estricta entre Comandos y Consultas.",
+      "practicalApplication": "Modelar movimientos presupuestarios como hechos inmutables.",
+      "books": [
         {
-          "stepNumber": "1.1",
-          "stepTitle": "Event Sourcing Foundations",
-          "objectives": "Comprender la diferencia entre estado destructivo e historial inmutable.",
-          "sources": [
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
             {
-              "bookTitle": "Event Sourcing & CQRS in Practice",
-              "authors": "Martin Dilger, Adam Bellemare",
-              "chapters": "ch01, ch02"
+              "chapterNumber": "Chapter 1",
+              "chapterName": "Overview of the Journey"
+            },
+            {
+              "chapterNumber": "Chapter 2",
+              "chapterName": "Decomposing the Domain"
             }
           ]
         }

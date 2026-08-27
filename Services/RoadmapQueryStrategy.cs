@@ -19,9 +19,6 @@ namespace NotebookLMBatch.Services
         [JsonPropertyName("roadmapTitle")]
         public string RoadmapTitle { get; set; } = string.Empty;
 
-        [JsonPropertyName("targetContext")]
-        public string? TargetContext { get; set; }
-
         [JsonPropertyName("description")]
         public string? Description { get; set; }
 
@@ -43,32 +40,20 @@ namespace NotebookLMBatch.Services
         [JsonPropertyName("description")]
         public string? Description { get; set; }
 
-        [JsonPropertyName("steps")]
-        public List<RoadmapStepItem> Steps { get; set; } = new();
+        [JsonPropertyName("objective")]
+        public string? Objective { get; set; }
+
+        [JsonPropertyName("practicalApplication")]
+        public string? PracticalApplication { get; set; }
+
+        [JsonPropertyName("books")]
+        public List<RoadmapBookItem> Books { get; set; } = new();
     }
 
     /// <summary>
-    /// Represents an individual step or milestone in a roadmap phase.
+    /// Represents a book or literary source within a roadmap phase.
     /// </summary>
-    public class RoadmapStepItem
-    {
-        [JsonPropertyName("stepNumber")]
-        public string StepNumber { get; set; } = string.Empty;
-
-        [JsonPropertyName("stepTitle")]
-        public string StepTitle { get; set; } = string.Empty;
-
-        [JsonPropertyName("objectives")]
-        public string? Objectives { get; set; }
-
-        [JsonPropertyName("sources")]
-        public List<RoadmapSourceItem>? Sources { get; set; }
-    }
-
-    /// <summary>
-    /// Represents a referenced book or document source in a roadmap step.
-    /// </summary>
-    public class RoadmapSourceItem
+    public class RoadmapBookItem
     {
         [JsonPropertyName("bookTitle")]
         public string BookTitle { get; set; } = string.Empty;
@@ -77,11 +62,24 @@ namespace NotebookLMBatch.Services
         public string? Authors { get; set; }
 
         [JsonPropertyName("chapters")]
-        public string? Chapters { get; set; }
+        public List<RoadmapChapterItem> Chapters { get; set; } = new();
     }
 
     /// <summary>
-    /// Strategy to query NotebookLM using an ordered, multi-book roadmap loaded from a JSON configuration file.
+    /// Represents an individual chapter to study from a book.
+    /// </summary>
+    public class RoadmapChapterItem
+    {
+        [JsonPropertyName("chapterNumber")]
+        public string ChapterNumber { get; set; } = string.Empty;
+
+        [JsonPropertyName("chapterName")]
+        public string ChapterName { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Strategy to query NotebookLM using an ordered, multi-book roadmap loaded from a JSON configuration file,
+    /// querying chapter by chapter in chronological reading order.
     /// </summary>
     public class RoadmapQueryStrategy(string configPath, string promptTemplate)
         : IQueryProviderStrategy
@@ -135,126 +133,102 @@ namespace NotebookLMBatch.Services
 
             foreach (var phase in roadmapConfig.Phases)
             {
-                if (phase == null || phase.Steps == null || phase.Steps.Count == 0)
+                if (phase == null || phase.Books == null || phase.Books.Count == 0)
                     continue;
 
-                foreach (var step in phase.Steps)
+                // Build phase context details string
+                var phaseDetailsBuilder = new StringBuilder();
+                if (!string.IsNullOrWhiteSpace(phase.Description))
+                    phaseDetailsBuilder.AppendLine($"- Descripción de la Fase: {phase.Description}");
+                if (!string.IsNullOrWhiteSpace(phase.Objective))
+                    phaseDetailsBuilder.AppendLine($"- Objetivo de Aprendizaje: {phase.Objective}");
+                if (!string.IsNullOrWhiteSpace(phase.PracticalApplication))
+                    phaseDetailsBuilder.AppendLine(
+                        $"- Aplicación Práctica: {phase.PracticalApplication}"
+                    );
+
+                string phaseDetailsText = phaseDetailsBuilder.ToString().TrimEnd();
+
+                foreach (var book in phase.Books)
                 {
-                    if (step == null || string.IsNullOrWhiteSpace(step.StepTitle))
+                    if (book == null || book.Chapters == null || book.Chapters.Count == 0)
                         continue;
 
-                    // Build formatted sources description
-                    string sourcesText = BuildSourcesText(step.Sources);
+                    string bookWithAuthors = string.IsNullOrWhiteSpace(book.Authors)
+                        ? book.BookTitle
+                        : $"{book.BookTitle} ({book.Authors})";
 
-                    // Build formatted context & objectives
-                    string contextObjectivesText = BuildContextAndObjectivesText(
-                        roadmapConfig.TargetContext,
-                        step.Objectives
-                    );
-
-                    // Format full step identifier: e.g. "Fase 1: Fundamentos - Paso 1.1: Event Sourcing Foundations"
-                    string stepIdentifier =
-                        $"{phase.PhaseNumber}: {phase.PhaseName} - Paso {step.StepNumber}: {step.StepTitle}";
-
-                    // Format the query with the template
-                    string formattedQuery = string.Format(
-                        _promptTemplate,
-                        roadmapConfig.RoadmapTitle,
-                        stepIdentifier,
-                        sourcesText,
-                        contextObjectivesText
-                    );
-
-                    // Build output file name with global 2-digit sequence prefix: "01 - Fase 1 - 1.1 - Step Title"
-                    string rawOutputName =
-                        $"{globalStepCounter:D2} - {phase.PhaseNumber} - {step.StepNumber} - {step.StepTitle}";
-                    string sanitizedOutputName = SanitizeFileName(rawOutputName);
-
-                    // Build markdown header for the resulting document
-                    var headerBuilder = new StringBuilder();
-                    headerBuilder.AppendLine($"# Roadmap: {roadmapConfig.RoadmapTitle}");
-                    headerBuilder.AppendLine($"## {phase.PhaseNumber}: {phase.PhaseName}");
-                    headerBuilder.AppendLine($"### Paso {step.StepNumber}: {step.StepTitle}");
-                    if (!string.IsNullOrWhiteSpace(roadmapConfig.TargetContext))
+                    foreach (var chapter in book.Chapters)
                     {
-                        headerBuilder.AppendLine(
-                            $"- **Contexto:** {roadmapConfig.TargetContext}"
-                        );
-                    }
-                    if (step.Sources != null && step.Sources.Count > 0)
-                    {
-                        headerBuilder.AppendLine("- **Fuentes recomendadas:**");
-                        foreach (var source in step.Sources)
-                        {
-                            string authorPart = string.IsNullOrWhiteSpace(source.Authors)
-                                ? string.Empty
-                                : $" ({source.Authors})";
-                            string chapterPart = string.IsNullOrWhiteSpace(source.Chapters)
-                                ? string.Empty
-                                : $" [{source.Chapters}]";
-                            headerBuilder.AppendLine(
-                                $"  - {source.BookTitle}{authorPart}{chapterPart}"
-                            );
-                        }
-                    }
-                    headerBuilder.Append("---");
-
-                    queries.Add(
-                        new NotebookQueryItem(
-                            sanitizedOutputName,
-                            formattedQuery,
-                            headerBuilder.ToString()
+                        if (
+                            chapter == null
+                            || (
+                                string.IsNullOrWhiteSpace(chapter.ChapterNumber)
+                                && string.IsNullOrWhiteSpace(chapter.ChapterName)
+                            )
                         )
-                    );
+                        {
+                            continue;
+                        }
 
-                    globalStepCounter++;
+                        string chapterIdentifier = string.IsNullOrWhiteSpace(chapter.ChapterNumber)
+                            ? chapter.ChapterName
+                            : $"{chapter.ChapterNumber}: \"{chapter.ChapterName}\"";
+
+                        string phaseIdentifier = $"{phase.PhaseNumber}: {phase.PhaseName}";
+
+                        // Format prompt:
+                        // {0}: Chapter Name / Number
+                        // {1}: Book Title & Authors
+                        // {2}: Phase Identifier & Name
+                        // {3}: Phase Details (Description, Objective, Practical Application)
+                        // {4}: Roadmap Overall Topic
+                        string formattedQuery = string.Format(
+                            _promptTemplate,
+                            chapterIdentifier,
+                            bookWithAuthors,
+                            phaseIdentifier,
+                            phaseDetailsText,
+                            roadmapConfig.RoadmapTitle
+                        );
+
+                        // File name: "01 - Fase 1 - Book Title - Chapter 1 - Chapter Name"
+                        string rawOutputName =
+                            $"{globalStepCounter:D2} - {phase.PhaseNumber} - {book.BookTitle} - {chapter.ChapterNumber} - {chapter.ChapterName}";
+                        string sanitizedOutputName = SanitizeFileName(rawOutputName);
+
+                        // Markdown Header
+                        var headerBuilder = new StringBuilder();
+                        headerBuilder.AppendLine($"# Roadmap: {roadmapConfig.RoadmapTitle}");
+                        headerBuilder.AppendLine($"## {phase.PhaseNumber}: {phase.PhaseName}");
+                        headerBuilder.AppendLine($"### Libro: {bookWithAuthors}");
+                        headerBuilder.AppendLine(
+                            $"#### Capítulo: {chapter.ChapterNumber} - {chapter.ChapterName}"
+                        );
+                        if (!string.IsNullOrWhiteSpace(phase.Objective))
+                            headerBuilder.AppendLine(
+                                $"- **Objetivo de la Fase:** {phase.Objective}"
+                            );
+                        if (!string.IsNullOrWhiteSpace(phase.PracticalApplication))
+                            headerBuilder.AppendLine(
+                                $"- **Aplicación Práctica:** {phase.PracticalApplication}"
+                            );
+                        headerBuilder.Append("---");
+
+                        queries.Add(
+                            new NotebookQueryItem(
+                                sanitizedOutputName,
+                                formattedQuery,
+                                headerBuilder.ToString()
+                            )
+                        );
+
+                        globalStepCounter++;
+                    }
                 }
             }
 
             return queries;
-        }
-
-        private static string BuildSourcesText(List<RoadmapSourceItem>? sources)
-        {
-            if (sources == null || sources.Count == 0)
-                return "- Fuentes y literatura de referencia proporcionada en NotebookLM.";
-
-            var sb = new StringBuilder();
-            foreach (var s in sources)
-            {
-                if (string.IsNullOrWhiteSpace(s.BookTitle))
-                    continue;
-
-                sb.Append($"- Libro / Fuente: \"{s.BookTitle}\"");
-                if (!string.IsNullOrWhiteSpace(s.Authors))
-                    sb.Append($" (Autores: {s.Authors})");
-                if (!string.IsNullOrWhiteSpace(s.Chapters))
-                    sb.Append($" - Capítulos recomendados: {s.Chapters}");
-                sb.AppendLine();
-            }
-
-            return sb.ToString().TrimEnd();
-        }
-
-        private static string BuildContextAndObjectivesText(
-            string? targetContext,
-            string? objectives
-        )
-        {
-            var sb = new StringBuilder();
-            if (!string.IsNullOrWhiteSpace(targetContext))
-            {
-                sb.AppendLine($"- Contexto y Arquitectura Objetivo: {targetContext}");
-            }
-            if (!string.IsNullOrWhiteSpace(objectives))
-            {
-                sb.AppendLine($"- Objetivos clave a dominar: {objectives}");
-            }
-
-            if (sb.Length == 0)
-                return "Dominio conceptual y técnico exhaustivo del paso correspondiente.";
-
-            return sb.ToString().TrimEnd();
         }
 
         private static string SanitizeFileName(string name)
@@ -264,12 +238,11 @@ namespace NotebookLMBatch.Services
                 name.Select(ch => invalidChars.Contains(ch) ? '_' : ch).ToArray()
             );
 
-            // Avoid overly long file names
-            if (cleanName.Length > 120)
-                cleanName = cleanName.Substring(0, 120).TrimEnd();
+            // Avoid overly long file names in Windows (max 150 chars for base name)
+            if (cleanName.Length > 150)
+                cleanName = cleanName.Substring(0, 150).TrimEnd();
 
             return cleanName;
         }
     }
 }
-

@@ -12,20 +12,16 @@
       "type": "string",
       "description": "Overall title or domain of the learning roadmap (e.g. 'Event Sourcing & CQRS Architecture')."
     },
-    "targetContext": {
-      "type": "string",
-      "description": "Target architectural context, tech stack, or application domain (e.g. '.NET 10 / C# 14 Clean Architecture')."
-    },
     "description": {
       "type": "string",
-      "description": "Brief description of the roadmap scope and methodology."
+      "description": "Optional summary of the roadmap scope and methodology."
     },
     "phases": {
       "type": "array",
-      "description": "Ordered phases of the roadmap.",
+      "description": "Ordered phases of the learning roadmap.",
       "items": {
         "type": "object",
-        "required": ["phaseNumber", "phaseName", "steps"],
+        "required": ["phaseNumber", "phaseName", "books"],
         "properties": {
           "phaseNumber": {
             "type": "string",
@@ -37,45 +33,45 @@
           },
           "description": {
             "type": "string",
-            "description": "Optional summary of what this phase covers."
+            "description": "Explanation and context of what this phase covers."
           },
-          "steps": {
+          "objective": {
+            "type": "string",
+            "description": "Key learning goal or conceptual skill to acquire in this phase."
+          },
+          "practicalApplication": {
+            "type": "string",
+            "description": "Concrete application to a project, domain, or architectural scenario."
+          },
+          "books": {
             "type": "array",
-            "description": "Ordered steps or sub-milestones within this phase.",
+            "description": "Ordered list of books and literature to study in this phase.",
             "items": {
               "type": "object",
-              "required": ["stepNumber", "stepTitle"],
+              "required": ["bookTitle", "chapters"],
               "properties": {
-                "stepNumber": {
+                "bookTitle": {
                   "type": "string",
-                  "description": "Step number or code (e.g. '1.1' or '01')."
+                  "description": "Title of the book or document."
                 },
-                "stepTitle": {
+                "authors": {
                   "type": "string",
-                  "description": "Title of the step / topic to learn."
+                  "description": "Author(s) of the book."
                 },
-                "objectives": {
-                  "type": "string",
-                  "description": "Key learning goals, mental models, or architectural skills to acquire."
-                },
-                "sources": {
+                "chapters": {
                   "type": "array",
-                  "description": "List of books, authors, and chapters referenced in this step.",
+                  "description": "Ordered list of chapters to study from this book.",
                   "items": {
                     "type": "object",
-                    "required": ["bookTitle"],
+                    "required": ["chapterNumber", "chapterName"],
                     "properties": {
-                      "bookTitle": {
+                      "chapterNumber": {
                         "type": "string",
-                        "description": "Title of the book or document."
+                        "description": "Chapter number or label (e.g. 'Chapter 1' or '1.1')."
                       },
-                      "authors": {
+                      "chapterName": {
                         "type": "string",
-                        "description": "Author(s) of the book."
-                      },
-                      "chapters": {
-                        "type": "string",
-                        "description": "Specific chapters or sections (e.g. 'ch01, ch02' or 'Capítulo 1 y 2')."
+                        "description": "Exact title of the chapter."
                       }
                     }
                   }
@@ -88,4 +84,3 @@
     }
   }
 }
-

@@ -1,35 +1,54 @@
 {
   "$schema": "./roadmap.schema.json",
   "roadmapTitle": "Event Sourcing & CQRS Architecture",
-  "targetContext": ".NET 10 / C# 14 Clean Architecture & Event-Driven Systems",
-  "description": "Roadmap de aprendizaje progresivo y estructurado a través de múltiples libros y fuentes de referencia.",
+  "description": "Roadmap de Aprendizaje y Aplicación de Event Sourcing & CQRS fundamentado en la literatura de referencia de los 7 libros canónicos.",
   "phases": [
     {
       "phaseNumber": "Fase 1",
-      "phaseName": "Fundamentos y Cambio de Paradigma (Event-First vs CRUD)",
-      "description": "Bases conceptuales del modelo orientado a eventos, inmutabilidad y separación CQRS.",
-      "steps": [
+      "phaseName": "El Cambio de Paradigma (De Estado Mutable a Hechos Inmutables)",
+      "description": "Introducción al pensamiento centrado en eventos. Abandono del modelo CRUD tradicional donde los datos se sobreescriben destructivamente (UPDATE), adoptando el concepto de libro mayor (ledger) donde cada cambio es un hecho histórico inmutable.",
+      "objective": "Comprender la separación estricta de responsabilidades entre Comandos (intención de escritura) y Consultas (lectura optimizada), y cómo el estado actual se deriva matemáticamente del historial de eventos.",
+      "practicalApplication": "Modelar los movimientos presupuestarios y cambios de estado de los trámites como hechos auditables permanentes requeridos por la normativa universitaria.",
+      "books": [
         {
-          "stepNumber": "1.1",
-          "stepTitle": "Event Sourcing and CQRS Foundations",
-          "objectives": "Comprender la diferencia entre estado destructivo (CRUD) e historial inmutable (Event-First), y la separación de pilas de comando y consulta.",
-          "sources": [
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
             {
-              "bookTitle": "Event Sourcing & CQRS Architecture",
-              "authors": "Martin Dilger, Adam Bellemare, Microsoft P&P",
-              "chapters": "ch01"
+              "chapterNumber": "Chapter 1",
+              "chapterName": "Overview of the Journey"
+            },
+            {
+              "chapterNumber": "Chapter 2",
+              "chapterName": "Decomposing the Domain"
             }
           ]
         },
         {
-          "stepNumber": "1.2",
-          "stepTitle": "Domain Modeling and Event Discovery",
-          "objectives": "Aprender a descubrir eventos de dominio mediante Event Storming y diseño de contratos inmutables.",
-          "sources": [
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
             {
-              "bookTitle": "Domain-Driven Design / Event Modeling",
-              "authors": "Martin Dilger, Ethan Garofolo",
-              "chapters": "ch02, ch03"
+              "chapterNumber": "Chapter 1",
+              "chapterName": "Why Event-Driven?"
+            },
+            {
+              "chapterNumber": "Chapter 2",
+              "chapterName": "Event-Driven Data Foundations"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Practical Event-Driven Microservices Architecture",
+          "authors": "Hugo Oliveira Rocha",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 1",
+              "chapterName": "Introduction to Event-Driven Architecture"
+            },
+            {
+              "chapterNumber": "Chapter 3",
+              "chapterName": "Event Sourcing Concepts and Foundations"
             }
           ]
         }
@@ -37,18 +56,46 @@
     },
     {
       "phaseNumber": "Fase 2",
-      "phaseName": "Modelado del Dominio y el Patrón Pure Decider",
-      "description": "Implementación de agregados puros, separación de lógica de decisión y aplicación de estado.",
-      "steps": [
+      "phaseName": "Descubrimiento del Dominio y Diseño de Contratos de Eventos",
+      "description": "Técnicas de modelado colaborativo (Event Storming) y diseño de la estructura técnica de los eventos (payloads, envelopes y metadatos de trazabilidad).",
+      "objective": "Aprender a nombrar eventos en tiempo pasado con intención de negocio clara, estructurar metadatos estándar (correlationId, causationId, actorId, timestamp) y evitar el antipatrón de emitir CRUD como eventos.",
+      "practicalApplication": "Definir los contratos de eventos para compras y finanzas: PresupuestoAsignado, CotizacionAdjudicada, PartidaComprometida, TramiteRechazadoConObservacion.",
+      "books": [
         {
-          "stepNumber": "2.1",
-          "stepTitle": "Aggregate Roots and Pure Decider Pattern",
-          "objectives": "Diseñar agregados puros con las funciones Decide (validación de invariantes) y Apply (proyección de estado), sin efectos secundarios.",
-          "sources": [
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
             {
-              "bookTitle": "Practical Event Sourcing",
-              "authors": "Martin Dilger, Kevin Hoffman",
-              "chapters": "ch05, ch14"
+              "chapterNumber": "Chapter 1",
+              "chapterName": "Domain Modeling with Events"
+            },
+            {
+              "chapterNumber": "Chapter 2",
+              "chapterName": "Designing the Event Envelope, Headers, and Payloads"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Practical Event-Driven Microservices Architecture",
+          "authors": "Hugo Oliveira Rocha",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 2",
+              "chapterName": "Domain-Driven Design and Event Storming"
+            },
+            {
+              "chapterNumber": "Chapter 4",
+              "chapterName": "Designing Message Schemas and Data Contracts"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 3",
+              "chapterName": "Communication and Data Contracts"
             }
           ]
         }
@@ -56,18 +103,48 @@
     },
     {
       "phaseNumber": "Fase 3",
-      "phaseName": "Persistencia, Event Store y Concurrencia",
-      "description": "Mecánicas de almacenamiento append-only y control de concurrencia optimista (OCC).",
-      "steps": [
+      "phaseName": "Agregados y el Patrón Decider Puro (Domain Core)",
+      "description": "Implementación del núcleo de negocio en la capa de dominio sin frameworks ni acceso a bases de datos, utilizando funciones puras y deterministas.",
+      "objective": "Dominar el patrón Decider: dividir el agregador en Decide(Command, State) -> Result<Events[], Error> (valida reglas de negocio) y Apply(State, Event) -> State (aplica cambios al estado en memoria sin validar ni fallar).",
+      "practicalApplication": "Construir el agregado puro de PartidaPresupuestaria en TypeScript usando decimal.js para cálculos de saldos exactos sin efectos secundarios.",
+      "books": [
         {
-          "stepNumber": "3.1",
-          "stepTitle": "Event Store Mechanics & Optimistic Concurrency Control",
-          "objectives": "Diseñar esquemas de tablas de eventos append-only, aislamiento, y resolución de colisiones mediante OCC y retry con jitter.",
-          "sources": [
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
             {
-              "bookTitle": "Event Store Mechanics & Concurrency",
-              "authors": "Microsoft P&P, Ethan Garofolo, Hugo Oliveira Rocha",
-              "chapters": "ch04, ch06"
+              "chapterNumber": "Chapter 3",
+              "chapterName": "The Decider Pattern: Pure Aggregate Design"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Designing Event-Driven Systems",
+          "authors": "Kevin Hoffman",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 3",
+              "chapterName": "Functional Aggregates and Pure Deciders"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 3",
+              "chapterName": "Orders and Registrations Bounded Context"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Practical Microservices with Node.js & Message DB",
+          "authors": "Ethan Garofolo",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 5",
+              "chapterName": "Creating Aggregates"
             }
           ]
         }
@@ -75,18 +152,38 @@
     },
     {
       "phaseNumber": "Fase 4",
-      "phaseName": "Proyecciones, Read Models y Transactional Outbox",
-      "description": "Construcción de vistas desnormalizadas y prevención del problema de doble escritura.",
-      "steps": [
+      "phaseName": "Testing Determinista de Agregados (Given-When-Then)",
+      "description": "Estrategia de pruebas unitarias puras basadas en especificaciones de eventos, eliminando la necesidad de mocks complejos o bases de datos en memoria.",
+      "objective": "Diseñar suites de pruebas con el DSL: Dado un historial de eventos pasados (Given), Cuando se ejecuta un comando (When), Entonces se esperan nuevos eventos (Then) o una excepción de negocio.",
+      "practicalApplication": "Crear la batería de pruebas en Jest para validar límites presupuestarios y transiciones de estados en trámites de contratación.",
+      "books": [
         {
-          "stepNumber": "4.1",
-          "stepTitle": "Projections, Checkpoints & Outbox Pattern",
-          "objectives": "Crear proyectores asíncronos con seguimiento de checkpoints atómicos y aplicar el patrón Transactional Outbox para publicación confiable.",
-          "sources": [
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
             {
-              "bookTitle": "Event-Driven Integration & Read Models",
-              "authors": "Ethan Garofolo, Adam Bellemare, Hugo Rocha",
-              "chapters": "ch07, ch11"
+              "chapterNumber": "Chapter 7",
+              "chapterName": "Testing Event Sourced Aggregates"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 4",
+              "chapterName": "Extending and Enhancing the Orders and Registrations Bounded Context"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 10",
+              "chapterName": "Testing Event-Driven Applications"
             }
           ]
         }
@@ -94,18 +191,46 @@
     },
     {
       "phaseNumber": "Fase 5",
-      "phaseName": "Orquestación, Process Managers y Sagas",
-      "description": "Coordinación de flujos de trabajo multi-agregado y transacciones compensatorias.",
-      "steps": [
+      "phaseName": "Motor de Persistencia (Event Store) y Control de Concurrencia Optimista (OCC)",
+      "description": "Construcción del almacén de eventos sobre bases de datos relacionales y gestión de concurrencia mediante versionado de streams.",
+      "objective": "Diseñar tablas append-only en PostgreSQL (events, streams), implementar restricciones de unicidad UNIQUE(stream_id, version) y aplicar reintentos con exponential backoff y jitter ante colisiones de versión (WrongExpectedVersionException).",
+      "practicalApplication": "Prevenir que dos usuarios imputen gastos o modifiquen la misma partida presupuestaria en el mismo milisegundo sin usar bloqueos pesados de tabla.",
+      "books": [
         {
-          "stepNumber": "5.1",
-          "stepTitle": "Process Managers and Distributed Sagas",
-          "objectives": "Diseñar Process Managers con estado que orquestan comandos y manejan compensaciones semánticas ante fallos.",
-          "sources": [
+          "bookTitle": "Practical Microservices with Node.js & Message DB",
+          "authors": "Ethan Garofolo",
+          "chapters": [
             {
-              "bookTitle": "Enterprise Integration & Sagas",
-              "authors": "Microsoft P&P, Adam Bellemare, Mark Richards",
-              "chapters": "ch08"
+              "chapterNumber": "Chapter 2",
+              "chapterName": "Writing to the Event Store"
+            },
+            {
+              "chapterNumber": "Chapter 3",
+              "chapterName": "Components and Rehydration"
+            },
+            {
+              "chapterNumber": "Chapter 7",
+              "chapterName": "Handling Concurrency"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 5",
+              "chapterName": "Preparing for the V1 Release"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Practical Event-Driven Microservices Architecture",
+          "authors": "Hugo Oliveira Rocha",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 5",
+              "chapterName": "Implementing Command Handling and Idempotency"
             }
           ]
         }
@@ -113,18 +238,314 @@
     },
     {
       "phaseNumber": "Fase 6",
-      "phaseName": "Evolución de Esquemas, Snapshots y Resiliencia",
-      "description": "Mantenimiento a largo plazo, upcasting en memoria y optimización de rendimiento.",
-      "steps": [
+      "phaseName": "Proyecciones, Modelos de Lectura (Read Models) y Checkpoints",
+      "description": "Generación y mantenimiento de vistas de lectura desnormalizadas y optimizadas a partir del flujo de eventos.",
+      "objective": "Construir proyectores asíncronos que consuman eventos, mantengan su posición atómica con tablas de checkpoints (last_processed_position) y permitan reconstrucciones desde cero (Zero-Downtime Rebuilds).",
+      "practicalApplication": "Crear las tablas de lectura vista_saldo_disponible_partida y vista_resumen_tramite para que las pantallas del frontend consulten datos en tiempo O(1).",
+      "books": [
         {
-          "stepNumber": "6.1",
-          "stepTitle": "Schema Evolution, In-Memory Upcasting & Snapshots",
-          "objectives": "Manejar versiones de eventos históricos mediante Upcasters en memoria sin alterar datos de BD, y aplicar snapshots periódicos.",
-          "sources": [
+          "bookTitle": "Practical Microservices with Node.js & Message DB",
+          "authors": "Ethan Garofolo",
+          "chapters": [
             {
-              "bookTitle": "Production Resilience & Schema Evolution",
-              "authors": "Martin Dilger, Kevin Hoffman, Mark Richards",
-              "chapters": "ch09, ch10, ch16"
+              "chapterNumber": "Chapter 4",
+              "chapterName": "Building Read Models"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 4",
+              "chapterName": "Building and Projecting Read Models"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Practical Event-Driven Microservices Architecture",
+          "authors": "Hugo Oliveira Rocha",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 7",
+              "chapterName": "CQRS: Separating Read and Write Operations"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 7",
+      "phaseName": "Publicación Confiable y Prevención del Dual-Write (Transactional Outbox)",
+      "description": "Técnicas para garantizar la consistencia atómica entre la escritura en base de datos y la publicación de eventos hacia otros servicios o workers.",
+      "objective": "Resolver el problema del Dual-Write guardando eventos y mensajes de outbox dentro de la misma transacción ACID local de PostgreSQL, despachándolos de forma asíncrona mediante CDC o background pollers.",
+      "practicalApplication": "Asegurar que ningún evento de modificación presupuestaria o acta de recepción se pierda si la conexión con los listeners falla.",
+      "books": [
+        {
+          "bookTitle": "Practical Event-Driven Microservices Architecture",
+          "authors": "Hugo Oliveira Rocha",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 6",
+              "chapterName": "The Transactional Outbox Pattern and Integration"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 9",
+              "chapterName": "Event Sourcing and Change Data Capture"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 8",
+      "phaseName": "Orquestación de Flujos Complejos y Sagas (Process Managers)",
+      "description": "Coordinación de flujos de negocio que abarcan múltiples agregados con estados intermedios, tiempos de espera y transacciones de reversión.",
+      "objective": "Diseñar Process Managers con estado propio que reaccionan a eventos de dominio, despachan comandos y ejecutan transacciones compensatorias (rollback semántico) en caso de fallo.",
+      "practicalApplication": "Orquestar el flujo de adquisiciones: Cotización Ganadora -> Reserva de Partida -> Emisión de Orden de Compra -> Recepción de Bienes.",
+      "books": [
+        {
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 6",
+              "chapterName": "A Saga on Sagas"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Software Architecture: The Hard Parts",
+          "authors": "Mark Richards & Neal Ford",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 9",
+              "chapterName": "Managing Distributed Workflows"
+            },
+            {
+              "chapterNumber": "Chapter 10",
+              "chapterName": "Transactional Sagas and Compensating Transactions"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 7",
+              "chapterName": "Stateful Streaming Workflows"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 9",
+      "phaseName": "Optimización de Rendimiento y Memoria: Snapshots",
+      "description": "Estrategias para mantener tiempos constantes de reconstitución de agregados cuando los streams acumulan cientos o miles de eventos.",
+      "objective": "Implementar capturas periódicas de estado (snapshots) basadas en umbrales de eventos (cada 100-250 eventos) y rehidratar cargando el último snapshot más los eventos delta posteriores.",
+      "practicalApplication": "Optimizar la carga de partidas presupuestarias anuales de alta actividad para mantener la rehidratación en < 5ms.",
+      "books": [
+        {
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 5",
+              "chapterName": "Optimizing Aggregates: Snapshotting Strategies"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Practical Microservices with Node.js & Message DB",
+          "authors": "Ethan Garofolo",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 8",
+              "chapterName": "Snapshots and Performance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 10",
+      "phaseName": "Evolución del Esquema y Versionado sin Modificar la BD (Upcasting)",
+      "description": "Mantenimiento y evolución de contratos de eventos históricos a lo largo del tiempo sin alterar los registros inmutables ya almacenados.",
+      "objective": "Diseñar cadenas de Upcasters en memoria (v1 -> v2 -> v3) y aplicar el patrón Tolerant Reader para deserializar eventos antiguos hacia estructuras modernas de forma transparente.",
+      "practicalApplication": "Adaptar eventos antiguos de trámites cuando normativas institucionales agreguen campos obligatorios sin romper los historiales pasados.",
+      "books": [
+        {
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 6",
+              "chapterName": "Schema Evolution and In-Memory Upcasting"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Designing Event-Driven Systems",
+          "authors": "Kevin Hoffman",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 4",
+              "chapterName": "Event Schemas and Contract Evolution"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Software Architecture: The Hard Parts",
+          "authors": "Mark Richards & Neal Ford",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 11",
+              "chapterName": "Managing Data Contracts and Breaking Changes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 11",
+      "phaseName": "Estrategia de Migración y Convivencia con Modelos Relacionales",
+      "description": "Integración progresiva de Event Sourcing en sistemas existentes sin necesidad de reescribir toda la base de datos de golpe.",
+      "objective": "Aplicar el patrón Strangler Fig y diseñar Capas Anticorrupción (ACL) para transformar tablas relacionales existentes en fuentes de eventos progresivas.",
+      "practicalApplication": "Integrar el nuevo motor de eventos de partidas y trámites con las tablas relacionales existentes en schema.prisma (proyecto, programa, convenio).",
+      "books": [
+        {
+          "bookTitle": "Practical Event-Driven Microservices Architecture",
+          "authors": "Hugo Oliveira Rocha",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 8",
+              "chapterName": "Legacy Migration with the Strangler Fig Pattern"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 4",
+              "chapterName": "Integrating Event-Driven Architectures with Existing Systems"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 12",
+      "phaseName": "Experiencia de Usuario Asíncrona y Frontend Reactivo",
+      "description": "Diseño de interfaces de usuario preparadas para sistemas orientados a eventos y consistencia eventual.",
+      "objective": "Implementar Task-Based UIs (formularios basados en intenciones y comandos), manejar actualizaciones optimistas (Optimistic UI) con reversión ante errores y sincronización reactiva vía Server-Sent Events (SSE) o WebSockets.",
+      "practicalApplication": "Adaptar sigefi_dicyt_fe (Next.js 16 + React 19 + @umss/estilos-base) para reflejar cambios de estado de trámites y saldos en tiempo real sin recargar la página.",
+      "books": [
+        {
+          "bookTitle": "Practical Microservices with Node.js & Message DB",
+          "authors": "Ethan Garofolo",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 9",
+              "chapterName": "Microservice Interfaces & Async UX"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Software Architecture: The Hard Parts",
+          "authors": "Mark Richards & Neal Ford",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 12",
+              "chapterName": "Asynchronous Frontends and Responsive User Interfaces"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 13",
+      "phaseName": "Seguridad, Privacidad y Cryptographic Shredding",
+      "description": "Conciliación del principio de inmutabilidad del Event Store con normativas de privacidad y derecho al olvido.",
+      "objective": "Aplicar Cryptographic Shredding: encriptar datos personales o sensibles en los payloads de eventos con claves individuales KMS por entidad; al eliminar la clave, los datos quedan destruidos permanentemente sin alterar la integridad matemática del stream.",
+      "practicalApplication": "Proteger datos confidenciales de proveedores (cuentas bancarias, NIT) y personal universitario en los eventos históricos.",
+      "books": [
+        {
+          "bookTitle": "Event Sourcing in Practice",
+          "authors": "Martin Dilger",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 8",
+              "chapterName": "Crypto-Shredding and Data Privacy"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Designing Event-Driven Systems",
+          "authors": "Kevin Hoffman",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 6",
+              "chapterName": "Security, Encryption, and Key Shredding"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 11",
+              "chapterName": "Security, Privacy, and Access Control"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 14",
+      "phaseName": "Operaciones en Producción, Observabilidad y Manejo de Fallos",
+      "description": "Monitoreo, detección de anomalías y recuperación ante desastres en arquitecturas orientadas a eventos en entornos productivos.",
+      "objective": "Monitorear el retraso de lectura (consumer lag), aislar eventos no procesables (poison pills) hacia colas de cartas muertas (Dead Letter Queues - DLQ) y ejecutar procedimientos de reconstrucción total del sistema.",
+      "practicalApplication": "Configurar logs estructurados con correlación en el Logger de NestJS y diseñar las alertas de auditoría institucional.",
+      "books": [
+        {
+          "bookTitle": "Building Event-Driven Microservices",
+          "authors": "Adam Bellemare",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 12",
+              "chapterName": "Observability and Monitoring"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Software Architecture: The Hard Parts",
+          "authors": "Mark Richards & Neal Ford",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 14",
+              "chapterName": "Operational and Disaster Recovery Architecture"
+            }
+          ]
+        },
+        {
+          "bookTitle": "Exploring CQRS and Event Sourcing",
+          "authors": "Microsoft Patterns & Practices",
+          "chapters": [
+            {
+              "chapterNumber": "Chapter 8",
+              "chapterName": "Epilogue: Lessons Learned"
             }
           ]
         }
@@ -132,4 +553,3 @@
     }
   ]
 }
-
