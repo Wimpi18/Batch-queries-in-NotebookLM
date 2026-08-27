@@ -78,5 +78,26 @@ namespace NotebookLMBatch
             + CommonInstructions
             + "\n"
             + CommonBodySections;
+
+        /// <summary>
+        /// A template to query NotebookLM for a structured learning roadmap across multiple books, authors and chapters.
+        /// Placeholder {0}: Roadmap Overall Topic.
+        /// Placeholder {1}: Phase and Step Name.
+        /// Placeholder {2}: Referenced Sources / Books & Chapters.
+        /// Placeholder {3}: Context and Objectives.
+        /// </summary>
+        public static readonly string RoadmapPromptTemplate =
+            @"Estás guiando un Roadmap de Aprendizaje sobre ""{0}"".
+Tu objetivo es transformar el paso ""{1}"" en una clase guiada, exhaustiva y ultra-detallada, basada estrictamente en los documentos y fuentes proporcionadas.
+
+Fuentes y capítulos clave para este paso:
+{2}
+
+Contexto y objetivos de aprendizaje:
+{3}"
+            + "\n"
+            + CommonInstructions
+            + "\n"
+            + CommonBodySections;
     }
 }

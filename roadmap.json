@@ -1,0 +1,135 @@
+{
+  "$schema": "./roadmap.schema.json",
+  "roadmapTitle": "Event Sourcing & CQRS Architecture",
+  "targetContext": ".NET 10 / C# 14 Clean Architecture & Event-Driven Systems",
+  "description": "Roadmap de aprendizaje progresivo y estructurado a través de múltiples libros y fuentes de referencia.",
+  "phases": [
+    {
+      "phaseNumber": "Fase 1",
+      "phaseName": "Fundamentos y Cambio de Paradigma (Event-First vs CRUD)",
+      "description": "Bases conceptuales del modelo orientado a eventos, inmutabilidad y separación CQRS.",
+      "steps": [
+        {
+          "stepNumber": "1.1",
+          "stepTitle": "Event Sourcing and CQRS Foundations",
+          "objectives": "Comprender la diferencia entre estado destructivo (CRUD) e historial inmutable (Event-First), y la separación de pilas de comando y consulta.",
+          "sources": [
+            {
+              "bookTitle": "Event Sourcing & CQRS Architecture",
+              "authors": "Martin Dilger, Adam Bellemare, Microsoft P&P",
+              "chapters": "ch01"
+            }
+          ]
+        },
+        {
+          "stepNumber": "1.2",
+          "stepTitle": "Domain Modeling and Event Discovery",
+          "objectives": "Aprender a descubrir eventos de dominio mediante Event Storming y diseño de contratos inmutables.",
+          "sources": [
+            {
+              "bookTitle": "Domain-Driven Design / Event Modeling",
+              "authors": "Martin Dilger, Ethan Garofolo",
+              "chapters": "ch02, ch03"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 2",
+      "phaseName": "Modelado del Dominio y el Patrón Pure Decider",
+      "description": "Implementación de agregados puros, separación de lógica de decisión y aplicación de estado.",
+      "steps": [
+        {
+          "stepNumber": "2.1",
+          "stepTitle": "Aggregate Roots and Pure Decider Pattern",
+          "objectives": "Diseñar agregados puros con las funciones Decide (validación de invariantes) y Apply (proyección de estado), sin efectos secundarios.",
+          "sources": [
+            {
+              "bookTitle": "Practical Event Sourcing",
+              "authors": "Martin Dilger, Kevin Hoffman",
+              "chapters": "ch05, ch14"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 3",
+      "phaseName": "Persistencia, Event Store y Concurrencia",
+      "description": "Mecánicas de almacenamiento append-only y control de concurrencia optimista (OCC).",
+      "steps": [
+        {
+          "stepNumber": "3.1",
+          "stepTitle": "Event Store Mechanics & Optimistic Concurrency Control",
+          "objectives": "Diseñar esquemas de tablas de eventos append-only, aislamiento, y resolución de colisiones mediante OCC y retry con jitter.",
+          "sources": [
+            {
+              "bookTitle": "Event Store Mechanics & Concurrency",
+              "authors": "Microsoft P&P, Ethan Garofolo, Hugo Oliveira Rocha",
+              "chapters": "ch04, ch06"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 4",
+      "phaseName": "Proyecciones, Read Models y Transactional Outbox",
+      "description": "Construcción de vistas desnormalizadas y prevención del problema de doble escritura.",
+      "steps": [
+        {
+          "stepNumber": "4.1",
+          "stepTitle": "Projections, Checkpoints & Outbox Pattern",
+          "objectives": "Crear proyectores asíncronos con seguimiento de checkpoints atómicos y aplicar el patrón Transactional Outbox para publicación confiable.",
+          "sources": [
+            {
+              "bookTitle": "Event-Driven Integration & Read Models",
+              "authors": "Ethan Garofolo, Adam Bellemare, Hugo Rocha",
+              "chapters": "ch07, ch11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 5",
+      "phaseName": "Orquestación, Process Managers y Sagas",
+      "description": "Coordinación de flujos de trabajo multi-agregado y transacciones compensatorias.",
+      "steps": [
+        {
+          "stepNumber": "5.1",
+          "stepTitle": "Process Managers and Distributed Sagas",
+          "objectives": "Diseñar Process Managers con estado que orquestan comandos y manejan compensaciones semánticas ante fallos.",
+          "sources": [
+            {
+              "bookTitle": "Enterprise Integration & Sagas",
+              "authors": "Microsoft P&P, Adam Bellemare, Mark Richards",
+              "chapters": "ch08"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "phaseNumber": "Fase 6",
+      "phaseName": "Evolución de Esquemas, Snapshots y Resiliencia",
+      "description": "Mantenimiento a largo plazo, upcasting en memoria y optimización de rendimiento.",
+      "steps": [
+        {
+          "stepNumber": "6.1",
+          "stepTitle": "Schema Evolution, In-Memory Upcasting & Snapshots",
+          "objectives": "Manejar versiones de eventos históricos mediante Upcasters en memoria sin alterar datos de BD, y aplicar snapshots periódicos.",
+          "sources": [
+            {
+              "bookTitle": "Production Resilience & Schema Evolution",
+              "authors": "Martin Dilger, Kevin Hoffman, Mark Richards",
+              "chapters": "ch09, ch10, ch16"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

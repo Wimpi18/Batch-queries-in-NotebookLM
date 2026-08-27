@@ -31,8 +31,20 @@ namespace NotebookLMBatch.Services
             Register(
                 "book",
                 options => new BookChaptersQueryStrategy(
-                    options.ConfigPath,
+                    string.IsNullOrWhiteSpace(options.ConfigPath)
+                        ? "book-chapters.json"
+                        : options.ConfigPath,
                     PromptConfig.BookChapterPromptTemplate
+                )
+            );
+
+            Register(
+                "roadmap",
+                options => new RoadmapQueryStrategy(
+                    string.IsNullOrWhiteSpace(options.ConfigPath)
+                        ? "roadmap.json"
+                        : options.ConfigPath,
+                    PromptConfig.RoadmapPromptTemplate
                 )
             );
         }

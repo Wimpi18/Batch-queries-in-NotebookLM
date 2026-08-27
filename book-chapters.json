@@ -1,6 +1,6 @@
 {
   "$schema": "./book-chapters.schema.json",
-  "bookTitle": "Practical Playwright Test - Jean-François Greffier",
+  "bookTitle": "Learning Domain-Driven Design - Vlad Khononov",
   "chapters": [
     {
       "chapterNumber": "Chapter 1",

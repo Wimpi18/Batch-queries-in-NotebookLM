@@ -14,20 +14,20 @@ namespace NotebookLMBatch.Configuration
             's',
             "strategy",
             Default = "topics",
-            HelpText = "The query strategy to use (e.g. 'topics')."
+            HelpText = "The query strategy to use ('topics', 'book', or 'roadmap')."
         )]
         public string Strategy { get; set; } = "topics";
 
         /// <summary>
-        /// Gets or sets the path to the book chapters configuration JSON file.
+        /// Gets or sets the path to the configuration JSON file.
         /// </summary>
         [Option(
             'c',
             "config",
-            Default = "book-chapters.json",
-            HelpText = "Path to the book chapters configuration JSON file (only used when strategy is 'book')."
+            Default = "",
+            HelpText = "Path to the configuration JSON file (defaults to 'book-chapters.json' for 'book' or 'roadmap.json' for 'roadmap')."
         )]
-        public string ConfigPath { get; set; } = "book-chapters.json";
+        public string ConfigPath { get; set; } = string.Empty;
 
         /// <summary>
         /// Gets or sets the custom subfolder inside 'Outputs' where Markdown files will be saved.

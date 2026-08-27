@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RoadmapConfiguration",
+  "description": "Configuration schema for multi-book learning roadmaps in Batch queries in NotebookLM.",
+  "type": "object",
+  "required": ["roadmapTitle", "phases"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "roadmapTitle": {
+      "type": "string",
+      "description": "Overall title or domain of the learning roadmap (e.g. 'Event Sourcing & CQRS Architecture')."
+    },
+    "targetContext": {
+      "type": "string",
+      "description": "Target architectural context, tech stack, or application domain (e.g. '.NET 10 / C# 14 Clean Architecture')."
+    },
+    "description": {
+      "type": "string",
+      "description": "Brief description of the roadmap scope and methodology."
+    },
+    "phases": {
+      "type": "array",
+      "description": "Ordered phases of the roadmap.",
+      "items": {
+        "type": "object",
+        "required": ["phaseNumber", "phaseName", "steps"],
+        "properties": {
+          "phaseNumber": {
+            "type": "string",
+            "description": "Identifier or label for the phase (e.g. 'Fase 1' or 'Phase 1')."
+          },
+          "phaseName": {
+            "type": "string",
+            "description": "Descriptive title of the phase."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional summary of what this phase covers."
+          },
+          "steps": {
+            "type": "array",
+            "description": "Ordered steps or sub-milestones within this phase.",
+            "items": {
+              "type": "object",
+              "required": ["stepNumber", "stepTitle"],
+              "properties": {
+                "stepNumber": {
+                  "type": "string",
+                  "description": "Step number or code (e.g. '1.1' or '01')."
+                },
+                "stepTitle": {
+                  "type": "string",
+                  "description": "Title of the step / topic to learn."
+                },
+                "objectives": {
+                  "type": "string",
+                  "description": "Key learning goals, mental models, or architectural skills to acquire."
+                },
+                "sources": {
+                  "type": "array",
+                  "description": "List of books, authors, and chapters referenced in this step.",
+                  "items": {
+                    "type": "object",
+                    "required": ["bookTitle"],
+                    "properties": {
+                      "bookTitle": {
+                        "type": "string",
+                        "description": "Title of the book or document."
+                      },
+                      "authors": {
+                        "type": "string",
+                        "description": "Author(s) of the book."
+                      },
+                      "chapters": {
+                        "type": "string",
+                        "description": "Specific chapters or sections (e.g. 'ch01, ch02' or 'Capítulo 1 y 2')."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

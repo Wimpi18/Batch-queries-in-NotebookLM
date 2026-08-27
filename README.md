@@ -11,6 +11,7 @@ The application is built in compliance with SOLID principles, leveraging the **S
 - **Batch Query Processing**: Automatically query multiple topics sequentially without manual intervention.
 - **Open-Closed Strategy Factory**: Dynamic factory registration to support new query strategies without changing the application's core logic.
 - **Book Chapters Configuration**: Execute queries for structured book chapters loaded from a local JSON file (includes autocomplete schema validation).
+- **Multi-Book Learning Roadmap Strategy**: Execute structured, ordered learning roadmaps spanning multiple books, authors, and chapters, automatically sorting generated Markdown files in sequential order.
 - **Interactive Authentication**: Automatically detects authentication failures (expired session or missing cookies), prompts the user, runs the Python login assistant directly in the same console window, and transparently retries the failed operation upon completion.
 - **Process & Input Validation**: Hardened against process hijacking and Path Traversal vulnerabilities by physically validating paths prior to execution.
 
@@ -56,7 +57,7 @@ Open the `.env` file and set the actual values for the configuration variables:
 ### 2. Book Chapters JSON Configuration
 When running the `book` strategy, chapters and book metadata are loaded from a local JSON file (default: `book-chapters.json`). 
 
-A JSON Schema (book-chapters.schema.json) is provided in the repository to enable validation and autocompletion in modern IDEs (such as VS Code, Visual Studio, or Rider).
+A JSON Schema (`book-chapters.schema.json`) is provided in the repository to enable validation and autocompletion in modern IDEs.
 
 Ensure your JSON configuration references the schema using the `$schema` key:
 ```json
@@ -71,6 +72,39 @@ Ensure your JSON configuration references the schema using the `$schema` key:
     {
       "chapterNumber": "7.2",
       "chapterName": "Debugging during development"
+    }
+  ]
+}
+```
+
+### 3. Multi-Book Roadmap JSON Configuration
+When running the `roadmap` strategy, ordered phases, sub-milestones, authors, and books are loaded from a local JSON file (default: `roadmap.json`).
+
+A JSON Schema (`roadmap.schema.json`) is provided in the repository to enable validation and autocompletion:
+```json
+{
+  "$schema": "./roadmap.schema.json",
+  "roadmapTitle": "Event Sourcing & CQRS Architecture",
+  "targetContext": ".NET 10 / C# 14 Clean Architecture",
+  "description": "Learning path across 7 canonical books",
+  "phases": [
+    {
+      "phaseNumber": "Fase 1",
+      "phaseName": "Fundamentos y Cambio de Paradigma",
+      "steps": [
+        {
+          "stepNumber": "1.1",
+          "stepTitle": "Event Sourcing Foundations",
+          "objectives": "Comprender la diferencia entre estado destructivo e historial inmutable.",
+          "sources": [
+            {
+              "bookTitle": "Event Sourcing & CQRS in Practice",
+              "authors": "Martin Dilger, Adam Bellemare",
+              "chapters": "ch01, ch02"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
@@ -107,7 +141,17 @@ Query structured chapters defined in your JSON config file. This strategy automa
 dotnet run -- --strategy book --config book-chapters.json
 ```
 
-#### Option C: Custom Output Subfolder (`-o` / `--output`)
+#### Option C: Run Multi-Book Roadmap Strategy
+Query ordered phases and steps spanning multiple books and authors. Output files are prefixed with global sequence numbers (`01 - ...`, `02 - ...`) for natural alphabetical sorting:
+```bash
+# Run generic roadmap with default roadmap.json
+dotnet run -- --strategy roadmap
+
+# Or specify a custom roadmap configuration and output subfolder
+dotnet run -- --strategy roadmap --config roadmap.json -o "EventSourcing-Roadmap"
+```
+
+#### Option D: Custom Output Subfolder (`-o` / `--output`)
 You can specify a subdirectory inside `Outputs/` where Markdown files will be organized and saved:
 ```bash
 # Save to Outputs/CSharp-Fundamentals/
@@ -117,7 +161,7 @@ dotnet run -- --strategy book --config book-chapters.json -o "CSharp-Fundamental
 dotnet run -- --strategy topics -o "CustomRun"
 ```
 
-All responses from NotebookLM will be saved inside the `Outputs/` directory (or specified subfolder) as `.md` files named after each topic or chapter (e.g., `Outputs\CSharp-Fundamentals\7.1 - Writing functions.md`).
+All responses from NotebookLM will be saved inside the `Outputs/` directory (or specified subfolder) as `.md` files named after each topic, chapter, or roadmap step (e.g., `Outputs\EventSourcing-Roadmap\01 - Fase 1 - 1.1 - Event Sourcing and CQRS Foundations.md`).
 
 ---
 
@@ -176,12 +220,12 @@ The batch processing loop is decoupled from the prompt source using the **Strate
                       │  IQueryStrategyFactory  │
                       └────────────┬────────────┘
                                    │ (creates)
-                     ┌─────────────┴─────────────┐
-                     ▼                           ▼
-           ┌───────────────────┐       ┌───────────────────┐
-           │DefaultTopicsQuery │       │BookChaptersQuery  │
-           │     Strategy      │       │     Strategy      │
-           └───────────────────┘       └───────────────────┘
+                      ┌─────────────┼─────────────┐
+                      ▼             ▼             ▼
+            ┌───────────────────┐ ┌───────────────────┐ ┌───────────────────┐
+            │DefaultTopicsQuery │ │BookChaptersQuery  │ │RoadmapQuery       │
+            │     Strategy      │ │     Strategy      │ │     Strategy      │
+            └───────────────────┘ └───────────────────┘ └───────────────────┘
 ```
 
 - **`IQueryProviderStrategy`**: Defines the contract for generating lists of queries.
