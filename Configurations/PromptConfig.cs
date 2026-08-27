@@ -7,6 +7,11 @@ namespace NotebookLMBatch
         /// </summary>
         private const string CommonInstructions =
             @"
+            DIRECTRIZ OBLIGATORIA DE ENTREGA Y FORMATO (SIN ARTEFACTOS EN STUDIO):
+            - No crees, no guardes ni generes ningún artefacto, nota, guía o documento en el panel de Studio de NotebookLM.
+            - No delegues el contenido a Studio ni respondas con un mensaje indicando que el material fue guardado en Studio.
+            - Escribe TODO el contenido completo, exhaustivo y detallado en formato Markdown directamente en el cuerpo de esta respuesta de chat.
+
             Para este ejercicio, asume que es mi primera vez interactuando con este tema. No omitas ningún detalle técnico, comando, línea de código relevante o concepto arquitectónico. Prefiero una respuesta larga y minuciosa antes que un resumen.
 
             Estructura tu respuesta siguiendo estrictamente estos pasos:
@@ -46,7 +51,9 @@ namespace NotebookLMBatch
             - Extrae y presenta todos los ejercicios prácticos, preguntas de repaso o desafíos de código que proponga directamente el libro o las fuentes para este tema.
             - Si las fuentes no incluyen ejercicios explícitos, diseña un set de al menos 3 ejercicios prácticos basados estrictamente en el material.
 
-            Regla de oro: No resumas para abreviar. Si el libro o la fuente de NotebookLM profundiza en un subtema, tú también debes hacerlo. Mantén el rigor técnico pero hazlo accesible.
+            Regla de oro:
+            - Cero artefactos en Studio: Todo debe redactarse directamente aquí en el cuerpo del mensaje, sin generar notas o artefactos en Studio.
+            - No resumas para abreviar. Si el libro o la fuente de NotebookLM profundiza en un subtema, tú también debes hacerlo. Mantén el rigor técnico pero hazlo accesible.
             ";
 
         /// <summary>
