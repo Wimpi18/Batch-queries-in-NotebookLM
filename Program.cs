@@ -135,6 +135,25 @@ namespace NotebookLMBatch
             Console.WriteLine($"Using server path: '{serverPath}'");
             Console.WriteLine($"Using authenticator path: '{authPath}'");
             Console.WriteLine($"Selected strategy: '{options.Strategy}'");
+
+            // Resolve target output directory inside Outputs
+            string baseOutputDir = Path.GetFullPath("Outputs");
+            string targetOutputDir = string.IsNullOrWhiteSpace(options.OutputFolder)
+                ? "Outputs"
+                : Path.Combine("Outputs", options.OutputFolder);
+
+            string absoluteTargetOutputDir = Path.GetFullPath(targetOutputDir);
+            if (!absoluteTargetOutputDir.StartsWith(baseOutputDir, StringComparison.OrdinalIgnoreCase))
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine(
+                    $"Error: Path Traversal attempt detected. The specified output path '{options.OutputFolder}' is outside the 'Outputs' folder."
+                );
+                Console.ResetColor();
+                return;
+            }
+
+            Console.WriteLine($"Target output directory: '{targetOutputDir}'");
             Console.WriteLine();
 
             // Resolve query strategy based on arguments using the Strategy Factory (SOLID OCP compliant)
@@ -142,7 +161,7 @@ namespace NotebookLMBatch
             IQueryProviderStrategy strategy = strategyFactory.Create(options);
 
             await using var notebookClient = new NotebookLmWrapper(serverPath, authPath);
-            var resultWriter = new MarkdownFileWriter("Outputs");
+            var resultWriter = new MarkdownFileWriter(targetOutputDir);
             var processor = new BatchQueryProcessor(notebookClient, resultWriter, strategy);
 
             try

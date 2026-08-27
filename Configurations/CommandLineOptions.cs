@@ -28,5 +28,16 @@ namespace NotebookLMBatch.Configuration
             HelpText = "Path to the book chapters configuration JSON file (only used when strategy is 'book')."
         )]
         public string ConfigPath { get; set; } = "book-chapters.json";
+
+        /// <summary>
+        /// Gets or sets the custom subfolder inside 'Outputs' where Markdown files will be saved.
+        /// </summary>
+        [Option(
+            'o',
+            "output",
+            Default = "",
+            HelpText = "Subdirectory inside 'Outputs' to save generated Markdown files (e.g. -o SubfolderName)."
+        )]
+        public string OutputFolder { get; set; } = string.Empty;
     }
 }

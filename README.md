@@ -107,7 +107,17 @@ Query structured chapters defined in your JSON config file. This strategy automa
 dotnet run -- --strategy book --config book-chapters.json
 ```
 
-All responses from NotebookLM will be saved inside the `Outputs/` directory as `.md` files named after each topic or chapter (e.g., `Outputs\7.1 - Writing functions.md`).
+#### Option C: Custom Output Subfolder (`-o` / `--output`)
+You can specify a subdirectory inside `Outputs/` where Markdown files will be organized and saved:
+```bash
+# Save to Outputs/CSharp-Fundamentals/
+dotnet run -- --strategy book --config book-chapters.json -o "CSharp-Fundamentals"
+
+# Or with topics strategy
+dotnet run -- --strategy topics -o "CustomRun"
+```
+
+All responses from NotebookLM will be saved inside the `Outputs/` directory (or specified subfolder) as `.md` files named after each topic or chapter (e.g., `Outputs\CSharp-Fundamentals\7.1 - Writing functions.md`).
 
 ---
 

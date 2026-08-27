@@ -1,24 +1,70 @@
 {
   "$schema": "./book-chapters.schema.json",
-  "bookTitle": "Domain-Driven Design Tackling Complexity in the Heart of Software - Eric Evans",
+  "bookTitle": "Practical Playwright Test - Jean-François Greffier",
   "chapters": [
-    {"chapterNumber": "Chapter One", "chapterName": "Crunching Knowledge"}, 
-    {"chapterNumber": "Chapter Two", "chapterName": "Communication and the Use of Language"}, 
-    {"chapterNumber": "Chapter Three", "chapterName": "Binding Model and Implementation"}, 
-    {"chapterNumber": "Chapter Four", "chapterName": "Isolating the Domain"}, 
-    {"chapterNumber": "Chapter Five", "chapterName": "A Model Expressed in Software"}, 
-    {"chapterNumber": "Chapter Six", "chapterName": "The Life Cycle of a Domain Object"}, 
-    {"chapterNumber": "Chapter Seven", "chapterName": "Using the Language: An Extended Example"}, 
-    {"chapterNumber": "Chapter Eight", "chapterName": "Breakthrough"}, 
-    {"chapterNumber": "Chapter Nine", "chapterName": "Making Implicit Concepts Explicit"}, 
-    {"chapterNumber": "Chapter Ten", "chapterName": "Supple Design"}, 
-    {"chapterNumber": "Chapter Eleven", "chapterName": "Applying Analysis Patterns"}, 
-    {"chapterNumber": "Chapter Twelve", "chapterName": "Relating Design Patterns to the Model"}, 
-    {"chapterNumber": "Chapter Thirteen", "chapterName": "Refactoring Toward Deeper Insight"}, 
-    {"chapterNumber": "Chapter Fourteen", "chapterName": "Maintaining Model Integrity"}, 
-    {"chapterNumber": "Chapter Fifteen", "chapterName": "Distillation"}, 
-    {"chapterNumber": "Chapter Sixteen", "chapterName": "Large-Scale Structure"}, 
-    {"chapterNumber": "Chapter Seventeen", "chapterName": "Bringing the Strategy Together"}, 
-    {"chapterNumber": "Chapter Eighteen", "chapterName": "Conclusion"}
+    {
+      "chapterNumber": "Chapter 1",
+      "chapterName": "Analyzing Business Domains (Analizando los dominios de negocio)"
+    },
+    {
+      "chapterNumber": "Chapter 2",
+      "chapterName": "Discovering Domain Knowledge (Descubriendo el conocimiento del domi"
+    },
+    {
+      "chapterNumber": "Chapter 3",
+      "chapterName": "Managing Domain Complexity (Gestionando la complejidad del dominio)"
+    },
+    {
+      "chapterNumber": "Chapter 4",
+      "chapterName": "Integrating Bounded Contexts (Integrando los contextos delimitados)"
+    },
+    {
+      "chapterNumber": "Chapter 5",
+      "chapterName": "Implementing Simple Business Logic (Implementando lógica de negocio simple)"
+    },
+    {
+      "chapterNumber": "Chapter 6",
+      "chapterName": "Tackling Complex Business Logic (Afrontando la lógica de negocio compleja)"
+    },
+    {
+      "chapterNumber": "Chapter 7",
+      "chapterName": "Modeling the Dimension of Time (Modelando la dimensión del tiempo)"
+    },
+    {
+      "chapterNumber": "Chapter 8",
+      "chapterName": "Architectural Patterns (Patrones arquitectónicos)"
+    },
+    {
+      "chapterNumber": "Chapter 9",
+      "chapterName": "Communication Patterns (Patrones de comunicación)"
+    },
+    {
+      "chapterNumber": "Chapter 10",
+      "chapterName": "Design Heuristics (Heurísticas de diseño)"
+    },
+    {
+      "chapterNumber": "Chapter 11",
+      "chapterName": "Evolving Design Decisions (Evolucionando las decisiones de diseño)"
+    },
+    {
+      "chapterNumber": "Chapter 12",
+      "chapterName": "EventStorming (EventStorming)"
+    },
+    {
+      "chapterNumber": "Chapter 13",
+      "chapterName": "Domain-Driven Design in the Real World (Diseño guiado por el dominio en el mundo real)"
+    },
+    {
+      "chapterNumber": "Chapter 14",
+      "chapterName": "Microservices (Microservicios)"
+    },
+    {
+      "chapterNumber": "Chapter 15",
+      "chapterName": "Event-Driven Architecture (Arquitectura orientada a eventos)"
+    },
+    {
+      "chapterNumber": "Chapter 16",
+      "chapterName": "Data Mesh (Malla de datos / Data Mesh)"
+    }
   ]
 }
